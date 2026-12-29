@@ -1,52 +1,60 @@
+import { memo } from 'react'
 import { Link } from 'react-router-dom'
-import { useShop } from '@/store'
+import { nothingFits } from '@/lib/fit'
+import { needsSize, suggestFor } from '@/lib/sizing'
+import { useProfile, useShop } from '@/store'
 import type { Product } from '@/types'
 import './product-card.css'
 
-export default function ProductCard({ p, index = 0 }: { p: Product; index?: number }) {
+function ProductCard({ p }: { p: Product }) {
   const saved = useShop((s) => s.saved.includes(p.id))
   const toggleSave = useShop((s) => s.toggleSave)
   const add = useShop((s) => s.add)
+  const profile = useProfile((s) => s.profile)
+  const size = suggestFor(profile, p)?.size
+  const none = nothingFits(profile, p)
 
   return (
-    <article className="pcard rise" style={{ animationDelay: `${Math.min(index, 11) * 45}ms` }}>
-      <Link to={`/product/${p.id}`} className="pcard-media">
-        <img src={p.image} alt={p.name} loading="lazy" />
+    <article className={`pcard ${none ? 'none' : ''}`}>
+      <div className="pcard-media">
+        <Link to={`/product/${p.id}`} tabIndex={-1} aria-hidden>
+          <img src={p.image} alt="" loading="lazy" />
+        </Link>
         <button
           className={`pcard-save ${saved ? 'on' : ''}`}
           aria-label={saved ? `Remove ${p.name} from saved` : `Save ${p.name}`}
           aria-pressed={saved}
-          onClick={(e) => { e.preventDefault(); toggleSave(p.id) }}
+          onClick={() => toggleSave(p.id)}
         >
           <Heart filled={saved} />
         </button>
-        <div className="pcard-quick">
-          <button className="btn small block" onClick={(e) => { e.preventDefault(); add(p) }}>
-            Add to bag
+        {/* Only when one tap is enough: a known size, or a piece without one. */}
+        {(size || !needsSize(p.slot)) && (
+          <button className="btn small pcard-quick" onClick={() => add(p)}>
+            {size ? `Add size ${size} to bag` : 'Add to bag'}
           </button>
-        </div>
-      </Link>
-
-      <div className="pcard-body">
-        <p className="pcard-brand">{p.brand}</p>
-        <h3 className="pcard-name"><Link to={`/product/${p.id}`}>{p.name}</Link></h3>
-        <div className="pcard-foot">
-          <span className="price">${p.price}</span>
-          <span className="pcard-color">
-            <i style={{ background: p.color }} aria-hidden />
-            {p.colorName}
-          </span>
-        </div>
+        )}
       </div>
+
+      <h3 className="pcard-name"><Link to={`/product/${p.id}`}>{p.name}</Link></h3>
+      <p className="pcard-brand">{p.brand}, {p.colorName.toLowerCase()}</p>
+      <p className="pcard-foot">
+        <span className="price">${p.price}</span>
+        {size ? <span className="pcard-size">Your size: {size}</span>
+          : none && <span className="pcard-size none">No size fits you</span>}
+      </p>
     </article>
   )
 }
 
 function Heart({ filled }: { filled: boolean }) {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24"
-      fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden
+      fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7">
       <path d="M12 20.5S3.8 15 3.8 9.4A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.2 2.6c0 5.6-8.2 11.1-8.2 11.1Z" strokeLinejoin="round" />
     </svg>
   )
 }
+
+/** Memoised: filters and tabs re-render the page often, an unchanged card need not. */
+export default memo(ProductCard)

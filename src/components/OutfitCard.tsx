@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import LookBoard from './LookBoard'
 import { lookKey, useProfile, useShop } from '@/store'
 import { feedbackOptions, feedbackPatch, swapPiece, type LookFeedback } from '@/lib/stylist'
 import type { Outfit, Slot } from '@/types'
@@ -21,7 +22,7 @@ interface Props {
   onFeedback?: (note: string) => void
 }
 
-export default function OutfitCard({ o, index = 0, onFeedback }: Props) {
+export default function OutfitCard({ o, onFeedback }: Props) {
   const add = useShop((s) => s.add)
   const toggleLook = useShop((s) => s.toggleLook)
   const [look, setLook] = useState(o)
@@ -66,71 +67,57 @@ export default function OutfitCard({ o, index = 0, onFeedback }: Props) {
   }
 
   return (
-    <article className="ocard rise" style={{ animationDelay: `${index * 90}ms` }}>
+    <article className="ocard">
+      <LookBoard items={look.items} label={look.title} />
+
       <header className="ocard-head">
         <div>
-          <p className="eyebrow">Look {index + 1}{swapped && ' · edited'}</p>
           <h3 className="ocard-title">{look.title}</h3>
+          <p className="ocard-total">
+            <span className="price">${total.toLocaleString()}</span> for {look.items.length} pieces{swapped && ', edited'}
+          </p>
         </div>
-        <div className="ocard-head-right">
-          <button
-            className={`ocard-save ${isSaved ? 'on' : ''}`}
-            onClick={() => toggleLook(look)}
-            aria-pressed={isSaved}
-            aria-label={isSaved ? `Remove ${look.title} from saved looks` : `Save ${look.title}`}
-            title={isSaved ? 'Saved to your lookbook' : 'Save this look'}
-          >
-            <Heart />
-          </button>
-          <span className="ocard-match" title="How closely this look fits what you asked for">
-            {look.score}% match
-          </span>
-        </div>
+        <button
+          className={`ocard-save ${isSaved ? 'on' : ''}`}
+          onClick={() => toggleLook(look)}
+          aria-pressed={isSaved}
+          aria-label={isSaved ? `Remove ${look.title} from saved looks` : `Save ${look.title}`}
+        >
+          <Heart />
+        </button>
       </header>
 
-      <div className="ocard-rail scroll-thin">
+      <p className="ocard-why">{look.rationale}</p>
+
+      <ul className="ocard-items">
         {look.items.map((p) => {
           const sized = look.sizes?.find((s) => s.productId === p.id)
           return (
-            <div key={p.slot} className="ocard-item">
-              <Link to={`/product/${p.id}`} className="ocard-link">
-                <div className="ocard-thumb">
-                  <img key={p.id} src={p.image} alt={p.name} loading="lazy" />
-                  {sized && (
-                    <span
-                      className={`ocard-size ${sized.confidence}`}
-                      title={`Suggested size — ${sized.basis}`}
-                    >
-                      {sized.size}
-                    </span>
-                  )}
-                </div>
-                <p className="ocard-slot">{SLOT_LABEL[p.slot] ?? p.slot}</p>
-                <p className="ocard-item-name">{p.name}</p>
-                <p className="ocard-item-price price">${p.price}</p>
-              </Link>
+            <li key={p.slot}>
+              <Link to={`/product/${p.id}`}>{p.name}</Link>
+              {sized && (
+                <span className="ocard-size" title={`Suggested size, from ${sized.basis}`}>
+                  {sized.size}{sized.confidence === 'low' && '?'}
+                </span>
+              )}
+              <span className="price">${p.price}</span>
               <button
                 className="ocard-swap"
                 onClick={() => swap(p.id, p.slot)}
                 aria-label={`Swap the ${p.name} for another ${SLOT_LABEL[p.slot]?.toLowerCase() ?? p.slot}`}
-                title={exhausted === p.id ? 'Nothing else in the catalogue fits here' : 'Swap this piece'}
+                title={exhausted === p.id ? 'No other piece suits this look and fits you' : 'Swap this piece'}
                 disabled={exhausted === p.id}
               >
-                <SwapIcon />
+                {exhausted === p.id ? 'No others' : <><SwapIcon /> Swap</>}
               </button>
-            </div>
+            </li>
           )
         })}
-      </div>
-
-      <div className="ocard-why">
-        <p className="eyebrow">Why this works</p>
-        <p>{look.rationale}</p>
-      </div>
+      </ul>
 
       {asking && (
         <div className="ocard-feedback" role="group" aria-label="Why isn't this look right?">
-          <p className="eyebrow">What's off?</p>
+          <p className="ocard-ask">What’s off?</p>
           <div className="ocard-reasons">
             {feedbackOptions(look).map((r) => (
               <button key={r.value} className="ocard-reason" onClick={() => reject(r.value)}>
@@ -143,17 +130,13 @@ export default function OutfitCard({ o, index = 0, onFeedback }: Props) {
       {note && <p className="ocard-note" role="status">{note}</p>}
 
       <footer className="ocard-foot">
-        <span className="ocard-total">
-          <span className="muted">{look.items.length} pieces</span>
-          <strong className="price">${total.toLocaleString()}</strong>
-        </span>
         <div className="ocard-actions">
           {!note && (
             <button className="ocard-pass" onClick={() => setAsking((v) => !v)} aria-expanded={asking}>
               {asking ? 'Never mind' : 'Not for me'}
             </button>
           )}
-          <button className="btn small" onClick={() => look.items.forEach((p) => add(p))}>
+          <button className="btn" onClick={() => look.items.forEach((p) => add(p))}>
             Add look to bag
           </button>
         </div>

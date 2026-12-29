@@ -12,15 +12,8 @@
   background: var(--ink); color: var(--paper);
   position: relative; overflow: hidden;
 }
-/* A soft oxblood glow, the only colour on the panel. */
-.signin-side::before {
-  content: ''; position: absolute; width: 520px; height: 520px;
-  right: -160px; bottom: -200px; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(122,31,43,.55), transparent);
-  pointer-events: none;
-}
 .signin-side-inner { position: relative; max-width: 440px; }
-.signin-side .eyebrow { color: rgba(239,238,234,.6); }
+.signin-side .eyebrow { color: rgba(255,255,255,.6); }
 .signin-side h2 {
   margin: 14px 0 30px;
   font-size: clamp(2.5rem, 4.6vw, 4rem); line-height: 1; color: var(--paper);
@@ -28,9 +21,9 @@
 }
 .signin-side em { color: var(--accent-soft); }
 .signin-side ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-.signin-side li { display: flex; align-items: baseline; gap: 0.75rem; font-size: 0.9375rem; color: rgba(239,238,234,.86); }
+.signin-side li { display: flex; align-items: baseline; gap: 0.75rem; font-size: 0.9375rem; color: rgba(255,255,255,.86); }
 .signin-dot { width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: var(--accent-soft); transform: translateY(-2px); }
-.signin-side-note { margin: 2.125rem 0 0; font-size: 0.8125rem; color: rgba(239,238,234,.55); }
+.signin-side-note { margin: 2.125rem 0 0; font-size: 0.8125rem; color: rgba(255,255,255,.55); }
 
 /* ── Form ────────────────────────────────────────────────────────────── */
 
@@ -51,18 +44,18 @@
   font-size: 1rem; /* 1rem: iOS does not zoom the page on focus */
   transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
 }
-.signin-input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(20,18,16,.06); }
-.signin-input[aria-invalid='true'] { border-color: var(--accent); }
+.signin-input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(14,17,22,.06); }
+.signin-input[aria-invalid='true'] { border-color: var(--danger); }
 .signin-input::placeholder { color: var(--ink-3); }
 .signin-code { font-size: 1.625rem; letter-spacing: .5em; text-align: center; font-variant-numeric: tabular-nums; padding-left: calc(1rem + .5em); }
 .signin-code::placeholder { letter-spacing: .4em; }
 
-.signin-error { margin: 0.5rem 0 0; font-size: 0.8125rem; color: var(--accent); }
+.signin-error { margin: 0.5rem 0 0; font-size: 0.8125rem; color: var(--danger); }
 
 .signin-primary {
   width: 100%; margin-top: 18px; padding: 15px;
   background: var(--ink); color: var(--paper);
-  border-radius: 6.25rem; font-size: 0.9375rem; font-weight: 500;
+  border-radius: var(--r); font-size: 0.9375rem; font-weight: 500;
   transition: background .25s var(--ease), opacity .25s var(--ease);
 }
 .signin-primary:hover:not(:disabled) { background: var(--accent); }
@@ -77,7 +70,7 @@
   font-size: 0.8125rem; color: var(--ink-2);
 }
 .signin-dev button {
-  font-variant-numeric: tabular-nums; letter-spacing: .12em; font-weight: 600; color: var(--ink);
+  font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink);
   text-decoration: underline; text-underline-offset: 3px;
 }
 
@@ -92,7 +85,7 @@
 
 .signin-guest {
   display: block; width: 100%; padding: 14px; text-align: center;
-  border: 1px solid var(--line-2); border-radius: 100px;
+  border: 1px solid var(--line-2); border-radius: var(--r);
   font-size: 0.9375rem; color: var(--ink);
   transition: border-color .25s var(--ease), background .25s var(--ease);
 }
@@ -105,7 +98,7 @@
   .signin-side { display: none; }
   .signin-perks {
     display: block; margin: -14px 0 24px; padding: 11px 14px;
-    background: var(--rose-tint); border-radius: 10px;
+    background: var(--tint); border-radius: 10px;
     font-size: 0.8438rem; line-height: 1.5; color: var(--ink-2);
   }
   .signin-main { padding: 40px 20px 56px; align-items: flex-start; }

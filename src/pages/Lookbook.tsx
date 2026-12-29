@@ -52,12 +52,7 @@ export default function Lookbook() {
   return (
     <div className="wrap lookbook">
       <header className="lb-head">
-        <p className="eyebrow">Lookbook</p>
-        <h1 className="lb-title">Edits, assembled and explained.</h1>
-        <p className="lede">
-          Each edit runs the same engine that powers the stylist — the difference
-          is that the brief was written for you.
-        </p>
+        <h1 className="lb-title">Lookbook</h1>
       </header>
 
       <nav className="lb-tabs" aria-label="Edits">
@@ -102,7 +97,7 @@ export default function Lookbook() {
                 <div className="lb-saved-group">
                   <h3>Pieces <span>{savedPieces.length}</span></h3>
                   <div className="lb-pieces">
-                    {savedPieces.map((p, i) => <ProductCard key={p.id} p={p} index={i} />)}
+                    {savedPieces.map((p) => <ProductCard key={p.id} p={p} />)}
                   </div>
                 </div>
               )}

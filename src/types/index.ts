@@ -1,3 +1,5 @@
+import type { Marks } from '@/data/imagery'
+
 /** Garment slot. Drives outfit assembly: one item per slot, except LAYER. */
 export type Slot = 'top' | 'bottom' | 'dress' | 'outerwear' | 'shoes' | 'bag' | 'accessory'
 
@@ -24,7 +26,10 @@ export interface Product {
   /** Free-text descriptors; the vector layer embeds these. */
   tags: string[]
   material: string
+  /** Cut out on a clear background; whatever shows it supplies the plate. */
   image: string
+  /** Where to measure the garment, in the picture's own coordinates. */
+  marks?: Marks
   description: string
 }
 
@@ -109,6 +114,8 @@ export interface StyleProfile {
   waist?: number
   hips?: number
   inseam?: number
+  /** Shoulder point to wrist bone, arm slightly bent. */
+  arm?: number
   shoeSize?: number
   bodyShape?: BodyShape
   fit?: FitPreference

@@ -3,6 +3,7 @@ import type {
 } from '@/types'
 import { catalog } from '@/data/catalog'
 import { currentSeason, parseIntent } from './intent'
+import { nothingFits } from './fit'
 import { suggestFor } from './sizing'
 import { affinity } from './taste'
 import { needsLayer, seasonFor, tooWarmForLayer } from './weather'
@@ -129,13 +130,13 @@ export function relevance(
 }
 
 /**
- * Garments the shopper has ruled out.
+ * Garments the shopper has ruled out, or that come in no size that fits them.
  *
  * These are removed from the pool rather than ranked down: a low score still
  * wins when it is the only candidate for a slot.
  */
 function excluded(p: Product, profile?: StyleProfile): boolean {
-  return Boolean(profile?.avoidSlots?.includes(p.slot))
+  return Boolean(profile?.avoidSlots?.includes(p.slot)) || nothingFits(profile, p)
 }
 
 // ── Assembly ──────────────────────────────────────────────────────────────
@@ -216,20 +217,20 @@ function rationale(items: Product[], intent: StyleIntent, season: Season): strin
   const occasion = intent.occasion ?? 'weekend'
 
   const parts: string[] = []
-  parts.push(`Built around the ${hero.name.toLowerCase()} — the piece doing the most work here.`)
+  parts.push(`Built around the ${hero.name.toLowerCase()}.`)
 
   if (accent && neutrals.length >= 2) {
-    parts.push(`${accent.colorName} carries the colour while the rest stays neutral, so nothing competes.`)
+    parts.push(`${accent.colorName} brings the colour and the rest stays neutral.`)
   } else if (neutrals.length === items.length) {
-    parts.push(`An entirely neutral palette; the interest comes from ${hero.material.toLowerCase()} and cut rather than colour.`)
+    parts.push(`All neutrals, so the ${hero.material.toLowerCase()} and the cut stand out.`)
   } else {
-    parts.push(`The palette stays within one family, which keeps a busy silhouette calm.`)
+    parts.push(`The colours stay in one family, so the pieces belong together.`)
   }
 
   const avg = items.reduce((a, i) => a + i.formality, 0) / items.length
-  const register = avg >= 4.3 ? 'genuinely formal' : avg >= 3.4 ? 'polished without trying'
+  const register = avg >= 4.3 ? 'formal' : avg >= 3.4 ? 'polished'
     : avg >= 2.4 ? 'smart-casual' : 'relaxed'
-  parts.push(`Reads ${register} — right for ${occasion}, and appropriate to ${intent.season ?? season}.`)
+  parts.push(`It reads ${register}, right for ${occasion} in ${intent.season ?? season}.`)
 
   return parts.join(' ')
 }
@@ -442,8 +443,15 @@ function sizesFor(items: Product[], profile: StyleProfile): SizedItem[] {
 function composeReply(
   intent: StyleIntent, outfits: Outfit[], season: Season, profile?: StyleProfile, weather?: Weather,
 ): string {
+  // Said plainly, so a short or empty answer is never mistaken for taste.
+  const misfits = catalog.filter(
+    (p) => !profile?.avoidSlots?.includes(p.slot) && nothingFits(profile, p),
+  ).length
+  if (!outfits.length && misfits) {
+    return `I couldn't put together a full look that would fit you. ${misfits} ${misfits === 1 ? 'piece has' : 'pieces have'} no size that matches your measurements, and I'd rather say so than suggest something that won't fit.`
+  }
   if (!outfits.length) {
-    return "I couldn't assemble a full look from the current catalogue for that. Try naming an occasion — work, evening, weekend, travel, or formal — and I'll build from there."
+    return "I couldn't assemble a full look from the current catalogue for that. Try naming an occasion, such as work, evening, weekend, travel or formal."
   }
   const occasion = intent.occasion ?? 'something versatile'
   const bits = [`Here are ${outfits.length} looks for ${occasion}, styled for ${intent.season ?? season}.`]
@@ -457,14 +465,15 @@ function composeReply(
   if (intent.formality && intent.formality >= 4) bits.push('I kept things dressed up.')
   if (intent.colors?.length) bits.push(`Leaning into ${intent.colors.join(' and ')} as you asked.`)
   if (intent.budget) bits.push(`Filtered to pieces under $${intent.budget}.`)
-  if (profile?.fit) bits.push(`Cut the way you like things to sit — ${profile.fit}.`)
+  if (profile?.fit && profile.fit !== 'true') bits.push(`Sized for the ${profile.fit} fit you like.`)
+  if (misfits) bits.push(`I left out ${misfits} ${misfits === 1 ? 'piece' : 'pieces'} with no size that would fit you.`)
   if (profile?.liked?.length) bits.push('Weighted toward what you loved in Style Shuffle.')
-  bits.push('Each one explains itself below — swap any piece and the rest still holds.')
+  bits.push('Swap any piece you don’t like.')
   return bits.join(' ')
 }
 
 /** Items that finish a look the user already started. */
-export function completeLook(seed: Product, count = 3): Product[] {
+export function completeLook(seed: Product, count = 3, profile?: StyleProfile): Product[] {
   const season = currentSeason()
   const intent: StyleIntent = {
     occasion: seed.occasions[0], formality: seed.formality, keywords: seed.tags,
@@ -477,7 +486,7 @@ export function completeLook(seed: Product, count = 3): Product[] {
   for (const slot of wanted) {
     if (picks.length >= count) break
     const best = catalog
-      .filter((p) => p.slot === slot && p.id !== seed.id)
+      .filter((p) => p.slot === slot && p.id !== seed.id && !nothingFits(profile, p))
       .map((p) => ({ p, s: relevance(p, intent, season) + cohesion(p, [seed, ...picks]) * 0.8 }))
       .sort((a, b) => b.s - a.s)[0]
     if (best) picks.push(best.p)

@@ -35,7 +35,6 @@ export default function Nav() {
       <header className={`nav ${scrolled ? 'is-scrolled' : ''}`}>
         <div className="wrap nav-inner">
           <Link to="/" className="brand" aria-label="AIStylo home">
-            <span className="brand-mark">A</span>
             <span className="brand-word">AIStylo</span>
           </Link>
 

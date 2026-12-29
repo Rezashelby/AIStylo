@@ -30,7 +30,6 @@ export default function Cart() {
     <div className="wrap cart">
       <header className="cart-head">
         <div>
-          <p className="eyebrow">Your bag</p>
           <h1 className="cart-title">{cart.length} {cart.length === 1 ? 'piece' : 'pieces'}</h1>
         </div>
         <button className="link-btn" onClick={clear}>Empty bag</button>

@@ -1,3 +1,5 @@
+import { GARMENT_SIZES } from '@/data/garments'
+import { checkFit, listWords, toCm } from './fit'
 import type { FitPreference, Product, SizeLabel, StyleProfile, Slot } from '@/types'
 
 /**
@@ -10,7 +12,6 @@ import type { FitPreference, Product, SizeLabel, StyleProfile, Slot } from '@/ty
 
 const ORDER: SizeLabel[] = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL']
 
-const toCm = (v: number, units: StyleProfile['units']) => (units === 'imperial' ? v * 2.54 : v)
 const toKg = (v: number, units: StyleProfile['units']) => (units === 'imperial' ? v * 0.4536 : v)
 
 /** Upper-body bands by chest circumference in cm. */
@@ -116,7 +117,6 @@ export const footLengthCm = (eu: number) => Math.round((eu / 1.5 - 1.5) * 10) / 
 
 // ── What a product is sold in ────────────────────────────────────────────
 
-const GARMENT_SIZES: SizeLabel[] = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
 const EU_SHOES = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46]
 const US_SHOES = [5, 6, 7, 8, 9, 10, 11, 12, 13]
 
@@ -141,6 +141,9 @@ export function sizeOptions(slot: Slot, units: StyleProfile['units'] = 'metric')
 /**
  * The size to suggest for one product, or null when the profile cannot say.
  * The one place this is decided: product pages, looks and the bag all use it.
+ *
+ * The garment's own measurements win when we have them. If they show that no
+ * size fits, this says nothing rather than falling back to a generic guess.
  */
 export function suggestFor(profile: StyleProfile, p: Product): ProductSize | null {
   if (!needsSize(p.slot)) return null
@@ -148,7 +151,14 @@ export function suggestFor(profile: StyleProfile, p: Product): ProductSize | nul
     const s = shoeSize(profile)
     return s ? { size: s, confidence: 'high', basis: 'your shoe size' } : null
   }
-  return suggestSize(profile, p.slot)
+  const fit = checkFit(profile, p)
+  if (!fit) return suggestSize(profile, p.slot)
+  if (!fit.best) return null
+  return {
+    size: fit.best,
+    confidence: fit.unchecked.length ? 'medium' : 'high',
+    basis: `this piece's ${listWords(fit.sizes[0].checks.map((c) => c.part))} measurements`,
+  }
 }
 
 /** Shoe size passthrough — no derivation is honest here. */

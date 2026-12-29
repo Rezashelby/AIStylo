@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import type { CartLine, ChatMessage, Outfit, Product, StyleProfile } from '@/types'
 import type { User } from '@/lib/auth/provider'
+import { byId } from '@/data/catalog'
 import { suggestFor } from '@/lib/sizing'
 import type { Order } from '@/lib/orders'
 
@@ -71,6 +72,14 @@ interface ShopState {
   subtotal: () => number
 }
 
+// Bags and orders store whole products. Take the picture from the catalogue
+// again on load, so old ones never show outdated art; the price paid stays.
+const fresh = (p: Product): Product => {
+  const now = byId(p.id)
+  return now ? { ...p, image: now.image, marks: now.marks } : p
+}
+const freshLine = <T extends { product: Product }>(l: T): T => ({ ...l, product: fresh(l.product) })
+
 export const useShop = create<ShopState>()(
   persist(
     (set, get) => ({
@@ -122,7 +131,17 @@ export const useShop = create<ShopState>()(
       count: () => get().cart.reduce((a, l) => a + l.qty, 0),
       subtotal: () => get().cart.reduce((a, l) => a + l.qty * l.product.price, 0),
     }),
-    { name: SHOP_KEY, storage: scoped },
+    {
+      name: SHOP_KEY, storage: scoped,
+      merge: (saved, now) => {
+        const s = { ...now, ...(saved as Partial<ShopState>) }
+        return {
+          ...s,
+          cart: s.cart.map(freshLine),
+          savedLooks: s.savedLooks.map((l) => ({ ...l, items: l.items.map(fresh) })),
+        }
+      },
+    },
   ),
 )
 
@@ -192,7 +211,13 @@ export const useOrders = create<OrdersState>()(
       orders: [],
       record: (o) => set((s) => ({ orders: [o, ...s.orders.filter((x) => x.id !== o.id)] })),
     }),
-    { name: ORDERS_KEY, storage: scoped },
+    {
+      name: ORDERS_KEY, storage: scoped,
+      merge: (saved, now) => {
+        const s = { ...now, ...(saved as Partial<OrdersState>) }
+        return { ...s, orders: s.orders.map((o) => ({ ...o, lines: o.lines.map(freshLine) })) }
+      },
+    },
   ),
 )
 

@@ -1,22 +1,22 @@
-.foot { background: var(--paper-2); border-top: 1px solid var(--line); padding: 62px 0 26px; margin-top: auto; }
+.foot { background: var(--paper-2); padding: 62px 0 26px; margin-top: auto; }
 
 .foot-inner { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 44px; padding-bottom: 42px; }
 
 .foot-brand { max-width: 300px; }
 .foot-brand .brand { margin-bottom: 15px; }
-.foot-brand p { font-size: 0.8125rem; line-height: 1.65; margin: 0; }
+.foot-brand p { font-size: 0.9375rem; line-height: 1.65; margin: 0; }
 
 .foot-col { display: flex; flex-direction: column; gap: 11px; }
-.foot-col .eyebrow { margin-bottom: 4px; }
-.foot-col a { font-size: 0.8125rem; color: var(--ink-2); transition: color .25s var(--ease); width: fit-content; }
+.foot-title { margin: 0 0 4px; font-weight: 600; }
+.foot-col a { font-size: 0.9375rem; color: var(--ink-2); transition: color .25s var(--ease); width: fit-content; }
 .foot-col a:hover { color: var(--accent); }
 
 .foot-base {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   border-top: 1px solid var(--line); padding-top: 22px;
 }
-.foot-base p { margin: 0; font-size: 0.7188rem; }
-.foot-admin { font-size: 0.7188rem; transition: color .25s var(--ease); }
+.foot-base p { margin: 0; font-size: 0.75rem; }
+.foot-admin { font-size: 0.75rem; transition: color .25s var(--ease); }
 .foot-admin:hover { color: var(--accent); }
 
 @media (max-width: 760px) {

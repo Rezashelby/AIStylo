@@ -1,0 +1,12 @@
+.board {
+  position: relative; aspect-ratio: 1; overflow: hidden;
+  background: var(--paper-2); border-radius: var(--r-plate);
+}
+/* The cut-out has air around it. Only its middle takes the pointer, so a
+   large garment never covers its neighbour. */
+.board-piece { position: absolute; aspect-ratio: 4 / 5; pointer-events: none; animation: lay .5s var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
+.board-piece::before { content: ''; position: absolute; inset: 14% 24%; pointer-events: auto; z-index: 1; }
+.board-piece img { width: 100%; height: 100%; transition: transform .35s var(--ease); }
+.board-piece:hover img { transform: translateY(-1.5%) scale(1.02); }
+.board-piece:focus-visible { outline-offset: -12px; }
+@keyframes lay { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

@@ -1,8 +1,7 @@
 .pq {
   background: var(--white);
   border: 1px solid var(--line);
-  border-left: 2px solid var(--accent);
-  border-radius: 0 3px 3px 0;
+  border-radius: var(--r-plate);
   padding: 18px 20px;
   margin-bottom: 20px;
   max-width: 620px;
@@ -19,10 +18,10 @@
 .pq-q { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .pq-question {
   margin: 0 0 10px;
-  font-family: var(--serif); font-size: 1.1875rem; font-weight: 400; line-height: 1.35;
+  font-family: var(--display); font-size: 1.1875rem; font-weight: 500; line-height: 1.35;
 }
 .pq-why {
-  font-size: 0.6875rem; color: var(--ink-3); flex-shrink: 0;
+  font-size: 0.75rem; color: var(--ink-3); flex-shrink: 0;
   text-decoration: underline; text-underline-offset: 3px;
   transition: color .22s var(--ease);
 }
@@ -32,7 +31,7 @@
   margin: -2px 0 12px;
   padding: 9px 12px;
   background: var(--paper-2);
-  border-radius: 2px;
+  border-radius: var(--r);
   font-size: 0.7812rem; line-height: 1.55; color: var(--ink-2);
   animation: fade .25s var(--ease);
 }
@@ -41,7 +40,7 @@
 .pq-option {
   display: flex; flex-direction: column; gap: 2px;
   padding: 10px 13px; text-align: left;
-  background: var(--paper); border: 1px solid var(--line); border-radius: 2px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--r);
   transition: all .25s var(--ease);
 }
 .pq-option:hover {
@@ -49,7 +48,7 @@
   transform: translateY(-1px); box-shadow: var(--shadow-sm);
 }
 .pq-option strong { font-size: 0.8125rem; font-weight: 500; }
-.pq-option span { font-size: 0.7188rem; color: var(--ink-3); }
+.pq-option span { font-size: 0.75rem; color: var(--ink-3); }
 
 .pq-number { display: flex; gap: 8px; align-items: stretch; }
 .pq-input { position: relative; flex: 1; max-width: 190px; }
@@ -65,7 +64,7 @@
 
 .pq-skip {
   margin-top: 10px;
-  font-size: 0.7188rem; color: var(--ink-3);
+  font-size: 0.75rem; color: var(--ink-3);
   transition: color .22s var(--ease);
 }
 .pq-skip:hover { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }

@@ -72,7 +72,6 @@ export default function SignIn() {
     <div className="signin">
       <aside className="signin-side" aria-hidden>
         <div className="signin-side-inner">
-          <p className="eyebrow">Your account</p>
           <h2>A stylist that <em>remembers</em> you.</h2>
           <ul>
             <li><Dot />Your sizes, fit and colours on every device</li>

@@ -63,7 +63,6 @@ export default function Shuffle() {
   return (
     <div className="wrap shuffle">
       <header className="sh-head">
-        <p className="eyebrow">Style Shuffle</p>
         <h1 className="sh-title">Love it, or pass.</h1>
         <p className="lede">
           No questions — just react. Every answer teaches the stylist what you

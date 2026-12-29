@@ -1,7 +1,7 @@
 .cart { padding-block: 52px 96px; }
 
 .cart-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 36px; }
-.cart-title { font-size: clamp(1.75rem, 3.6vw, 2.625rem); font-weight: 300; margin-top: 0.625rem; }
+.cart-title { font-size: clamp(1.75rem, 3.6vw, 2.625rem); font-weight: 500; margin-top: 0.625rem; }
 
 .cart-layout { display: grid; grid-template-columns: 1fr 340px; gap: 52px; align-items: start; }
 
@@ -14,7 +14,7 @@
 }
 .line:first-child { padding-top: 0; }
 
-.line-media { aspect-ratio: 3/4; overflow: hidden; border-radius: 2px; background: var(--paper-2); }
+.line-media { aspect-ratio: 3/4; overflow: hidden; border-radius: var(--r); background: var(--paper-2); }
 .line-media img { width: 100%; height: 100%; object-fit: cover; }
 
 .line-body { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: 100%; }
@@ -25,7 +25,7 @@
 
 .line-controls { display: flex; align-items: center; gap: 16px; }
 
-.qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 2px; }
+.qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: var(--r); }
 .qty button {
   width: 30px; height: 30px; display: grid; place-items: center;
   font-size: 0.9375rem; color: var(--ink-2); transition: color .2s var(--ease), background .2s var(--ease);
@@ -39,14 +39,14 @@
 
 .summary {
   background: var(--paper-2); border: 1px solid var(--line);
-  border-radius: 3px; padding: 26px;
+  border-radius: var(--r); padding: 26px;
   position: sticky; top: calc(var(--nav-h) + 24px);
 }
 .summary-title { font-size: var(--fs-h4); margin-bottom: 1.25rem; }
 
 .ship-nudge { margin-bottom: 20px; }
 .ship-nudge p { margin: 0 0 0.5rem; font-size: 0.7812rem; color: var(--ink-2); }
-.ship-bar { height: 3px; background: var(--line-2); border-radius: 2px; overflow: hidden; }
+.ship-bar { height: 3px; background: var(--line-2); border-radius: var(--r); overflow: hidden; }
 .ship-bar i { display: block; height: 100%; background: var(--accent); transition: width .5s var(--ease); }
 
 .summary-rows { margin: 0 0 22px; }
@@ -79,10 +79,10 @@
 .line-size > span { color: var(--ink-3); }
 .line-size select {
   min-height: 36px; padding: 6px 28px 6px 10px;
-  border: 1px solid var(--line-2); border-radius: 8px; background: var(--white);
+  border: 1px solid var(--line-2); border-radius: var(--r); background: var(--white);
   font-size: 0.8125rem;
 }
-.line-size.missing select { border-color: var(--accent); color: var(--accent); }
+.line-size.missing select { border-color: var(--danger); color: var(--danger); }
 .line-size em { font-style: normal; font-size: 0.75rem; color: var(--ink-3); }
 
-.summary-warn { margin: 0 0 0.75rem; font-size: 0.8125rem; color: var(--accent); }
+.summary-warn { margin: 0 0 0.75rem; font-size: 0.8125rem; color: var(--danger); }

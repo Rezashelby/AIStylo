@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react'
+import { GARMENT_SIZES, garmentSpec, SAMPLE_MEASUREMENTS, type Part } from '@/data/garments'
 import { footLengthCm, sizeChart, sizeOptions } from '@/lib/sizing'
 import type { Slot, Units } from '@/types'
 import './size-guide.css'
 
 interface Props {
   slot: Slot
+  /** Adds this piece's own measurements when the brand gave them. */
+  productId: string
   units: Units
   /** Highlighted row: the shopper's suggested size, when known. */
   suggested?: string
@@ -20,10 +23,12 @@ const inches = (cm: number) => Math.round(cm / 2.54)
  * hash, so the browser Back button closes it — testers reach for Back far
  * more often than for a Close button.
  */
-export default function SizeGuide({ slot, units, suggested, onClose }: Props) {
+export default function SizeGuide({ slot, productId, units, suggested, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const metric = units === 'metric'
   const chart = sizeChart(slot)
+  const spec = garmentSpec(productId)
+  const parts = Object.keys(spec?.parts ?? {}) as Part[]
 
   useEffect(() => {
     const d = ref.current
@@ -47,6 +52,27 @@ export default function SizeGuide({ slot, units, suggested, onClose }: Props) {
           <button className="sg-close" onClick={onClose} aria-label="Close size guide">×</button>
         </header>
 
+        {chart && spec && (
+          <>
+            <h3 className="sg-sub">This piece, measured ({metric ? 'cm' : 'in'})</h3>
+            <table className="sg-table">
+              <thead><tr><th>Size</th>{parts.map((x) => <th key={x}>{x}</th>)}</tr></thead>
+              <tbody>
+                {GARMENT_SIZES.map((s, i) => (
+                  <tr key={s} className={s === suggested ? 'mine' : ''}>
+                    <td>{s}{s === suggested && <span className="sg-you">Your size</span>}</td>
+                    {parts.map((x) => <td key={x}>{metric ? spec.parts[x]!.cm[i] : (spec.parts[x]!.cm[i] / 2.54).toFixed(1)}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="sg-fine">
+              The garment itself, measured flat and doubled, so widths include room to move.
+              {SAMPLE_MEASUREMENTS && ' Sample figures for this demo.'}
+            </p>
+            <h3 className="sg-sub">Body size, in general</h3>
+          </>
+        )}
         {chart ? (
           <>
             <p className="sg-lede">
@@ -57,8 +83,8 @@ export default function SizeGuide({ slot, units, suggested, onClose }: Props) {
               <thead><tr><th>Size</th><th>{chart.measure === 'chest' ? 'Chest' : 'Waist'}</th></tr></thead>
               <tbody>
                 {chart.rows.map((r) => (
-                  <tr key={r.size} className={r.size === suggested ? 'mine' : ''}>
-                    <td>{r.size}{r.size === suggested && <span className="sg-you">Your size</span>}</td>
+                  <tr key={r.size} className={!spec && r.size === suggested ? 'mine' : ''}>
+                    <td>{r.size}{!spec && r.size === suggested && <span className="sg-you">Your size</span>}</td>
                     <td>{range(r.from, r.to)}</td>
                   </tr>
                 ))}

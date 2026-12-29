@@ -252,18 +252,119 @@ never another brand's. The store team keeps the full panel above all of it.
 
 ## 7. Differentiators
 
+**Plan.** An AIStylo app that fashion brands install in their own Shopify
+store. This storefront becomes the demo shop we show them. Outfit suggestions,
+size apps, chat in DMs and cross-brand sizing all exist already (Zalando,
+Daydream, Alta, True Fit, Alhena), so no single feature sets us apart. The
+combination might: honest fit advice for one group standard sizes serve badly,
+plus reports for brands on what shoppers couldn't find.
+
+**Two rules.** Brands pay a flat monthly fee, never for ranking and never a
+commission. Fit is calculated, not guessed by a model.
+
+### Prove it first
+
+- [x] **Fit check from garment measurements** — M
+  Compares each size's own measurements with the shopper's body, explains
+  every part, and can say "None of these sizes fit you". Looks, the bag and
+  the stylist use the same answer (`src/lib/fit.ts`).
+  *Runs on invented sample measurements (`src/data/garments.ts`), and the
+  tolerances are our own estimates. Both need a real brand's data.*
+- [ ] **Talk to 15–20 small brands** — M
+  Show the demo shop. Ask: do you have measurements for every size? How many
+  returns are about fit? What would you pay to reduce them?
+- [ ] **Choose one group of shoppers** — S
+  Talk to about 5 petite, 5 tall and 5 plus-size shoppers; pick the group
+  with the strongest unmet need.
+- [ ] **Test the fit check on real clothes** — M
+  Real garments, real people: compare the advice with how each size actually
+  fits, then correct the tolerances.
+
+### Then, for brands
+
+Start only when at least 3 brands agree to a trial and can supply measurements.
+
+- [ ] **Shopify app** — L · **Backend**
+  Reads the brand's catalogue and adds the fit check to its product pages.
+- [ ] **Import garment measurements** — M · **Backend**
+  From a spec sheet or spreadsheet, flagging missing or unlikely numbers.
+- [ ] **Returns that teach sizing** — M · **Backend**
+  A return reason on every return ("too small in the shoulders"). Each
+  reason adjusts that product's size advice, together with the fit score
+  from reviews (section 4). Admin report per product: "Runs small — 31% of
+  returns say so. Fix the size chart."
+- [ ] **Missing-demand report** — M · **Backend**
+  "140 shoppers wanted a petite wedding-guest dress under €150; you have
+  none." Real, anonymous requests only, with small counts hidden. A small
+  shop may have too few to be useful, so it's an extra, not the main product.
+- [ ] **Alterations** — M, needs a tailoring partner
+  The fit check already says when a tailor could shorten a piece. Add the
+  price and booking: "M fits; shorten the sleeves 3 cm for €15".
+- [ ] **Better product data for AI assistants** — M · **Backend**
+  Shopify already sends products to ChatGPT, Gemini and Copilot. Fill in what
+  small catalogues lack: occasion, formality, season, fit.
+- [ ] **Private body data** — S, legal advice needed
+  Measurements stay on the shopper's device by default; never store photos.
+  Must be settled before measuring from photos or virtual try-on.
+
+### For shoppers
+
 - [ ] **My closet** — M
   Mark catalogue pieces you already own; the stylist mixes them into looks
-  and only suggests buying the gaps. Photo upload later — **Backend**.
+  and only suggests buying the gaps. Show it on product pages: "Goes with 7
+  things you already own". Photo upload of your own clothes later —
+  **Backend**.
 - [ ] **Plan the week** — M
   An outfit per day from the forecast and occasions you enter. Reuses the
   weather module and the engine.
+- [ ] **Trip packing** — M
+  "5 days in Rome in May, carry-on only" returns a small set of pieces that
+  make 10 outfits, using the forecast for the destination and dates.
+- [ ] **Help me choose** — S, after shareable look links (section 4)
+  Share 2–3 looks with one link; friends vote without signing in. Each
+  share brings new visitors to the store for free.
+- [ ] **Group outfits** — M
+  Weddings, family photos, bridesmaids: one request, coordinated colours,
+  each person in their own size and budget.
 - [ ] **Colour analysis** — M
   Quiz-based seasonal palette that sets loved/avoided colours. Selfie-based
   version later — **Backend**.
 - [ ] **Visual search** (upload a photo, find similar) — L · **Backend**
+
+### Later
+
+- [ ] **Body measurements from photos** — M
+  Front and side photos taken in the phone browser fill in the Profile
+  measurements. Use a provider (3DLOOK API, or Bold Metrics for a no-photo
+  estimate) rather than building our own. No native app needed.
 - [ ] **Virtual try-on** — L · **Backend**, needs real photos
+  An AI image of the shopper wearing the item, labelled "how it looks".
+  It shows the look, not the fit, so always show it next to the fit check
+  and never present it as fit advice.
+- [ ] **Fit profile that works across brands** — L · **Backend**
+  "You're an M at Brand A, so take an L at Brand B." The shopper's size
+  history follows them to every shop on the platform. True Fit already does
+  this for large retailers. Needs more than one brand (section 6).
+- [ ] **Stylist in WhatsApp and Instagram messages** — L · **Backend**
+  Many small brands sell mostly through DMs, not websites. The same engine,
+  answering in chat with product links. Alhena,
+  Zipchat and TailorTalk already offer this.
 - [ ] **Human stylist hand-off** — L · **Backend**
+  For expensive purchases; the stylist is paid a fixed fee, not a commission.
+- [ ] **Cost per wear and resale value** — S
+  "This coat works out to €0.80 a wear."
+- [ ] **Other languages** — M, if we pick a regional niche.
+- [ ] **Native iOS and Android apps** — L
+  Only once the web version has real users. iPhone LiDAR scans are more
+  accurate than photos, but two apps cost a lot to build and maintain.
+- [ ] **EU digital product passport for textiles** — watch
+  Rules expected around 2027, applying from about late 2028 or 2029.
+
+### Not building
+
+AR mirrors, 3D fashion shows, NFTs or digital clothing, and our own
+body-scanning technology. They look good in demos but are expensive and
+don't win customers.
 
 ## 8. Backend and infrastructure
 

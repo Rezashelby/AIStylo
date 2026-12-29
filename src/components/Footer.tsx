@@ -28,18 +28,16 @@ export default function Footer() {
       <div className="wrap foot-inner">
         <div className="foot-brand">
           <Link to="/" className="brand">
-            <span className="brand-mark">A</span>
             <span className="brand-word">AIStylo</span>
           </Link>
           <p className="muted">
-            Personal styling for people who would rather describe the day than
-            scroll through it.
+            Outfits for where you’re going, in sizes that fit.
           </p>
         </div>
 
         {COLUMNS.map((c) => (
           <nav key={c.title} className="foot-col" aria-label={c.title}>
-            <p className="eyebrow">{c.title}</p>
+            <p className="foot-title">{c.title}</p>
             {c.links.map((l) => <Link key={l.label} to={l.to}>{l.label}</Link>)}
           </nav>
         ))}

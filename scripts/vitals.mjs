@@ -18,7 +18,7 @@ const RUNS = 3
 
 /** Page, and a tap that exercises its main interaction. */
 const PAGES = [
-  ['home', '/', '.chip'],
+  ['home', '/', '.hero-tabs button:nth-child(2)'],
   ['shop', '/shop', '.slot-tab:nth-child(2)'],
   ['product', '/product/maison-verre-silk-charmeuse-blouse', '.size:nth-child(2)'],
   ['stylist', '/stylist', '.starter-chip'],

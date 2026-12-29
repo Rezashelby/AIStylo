@@ -1,0 +1,18 @@
+.fitc {
+  margin-top: 14px; padding: 14px 16px;
+  background: var(--paper-2); border-radius: 10px;
+}
+.fitc.wont { background: var(--danger-tint); }
+.fitc-title { margin: 0; font-size: 0.9375rem; font-weight: 600; color: var(--ink); }
+.fitc-lede { margin: 0.25rem 0 0; font-size: 0.8125rem; line-height: 1.5; color: var(--ink-2); }
+
+.fitc-list { list-style: none; margin: 0.625rem 0 0; padding: 0; display: grid; gap: 0.4375rem; }
+.fitc-list li { display: flex; gap: 0.5625rem; font-size: 0.8438rem; line-height: 1.45; color: var(--ink-2); }
+.fitc-list strong { font-weight: 600; color: var(--ink); text-transform: capitalize; }
+.fitc-list i { flex: 0 0 1rem; font-style: normal; font-weight: 600; text-align: center; color: var(--ink-2); }
+.fitc-list .good i { color: var(--good); }
+.fitc-list .note i { color: var(--warn); }
+.fitc-list .bad i, .fitc-list .bad { color: var(--danger); }
+
+.fitc-foot { margin: 0.625rem 0 0; font-size: 0.7812rem; line-height: 1.5; color: var(--ink-2); }
+.fitc-foot a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }

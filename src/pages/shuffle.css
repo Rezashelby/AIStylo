@@ -1,7 +1,7 @@
 .shuffle { padding-block: 52px 96px; }
 
 .sh-head { max-width: 680px; margin-bottom: 40px; }
-.sh-title { font-size: clamp(2rem, 4.4vw, 3.125rem); font-weight: 300; margin: 0.75rem 0 1rem; }
+.sh-title { font-size: clamp(2rem, 4.4vw, 3.125rem); font-weight: 500; margin: 0.75rem 0 1rem; }
 
 .sh-body {
   display: grid; grid-template-columns: minmax(0, 1fr) 300px;
@@ -20,7 +20,7 @@
 .sh-card {
   display: grid; grid-template-columns: 1fr 1fr;
   background: var(--white);
-  border: 1px solid var(--line); border-radius: 3px;
+  border: 1px solid var(--line); border-radius: var(--r);
   box-shadow: var(--shadow);
   overflow: hidden;
   cursor: grab;
@@ -41,7 +41,7 @@
 .sh-controls { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 24px; }
 .sh-btn {
   display: inline-flex; align-items: center; gap: 9px;
-  padding: 13px 26px; border-radius: 100px;
+  padding: 13px 26px; border-radius: var(--r);
   font-size: 0.875rem; font-weight: 500;
   border: 1px solid var(--line-2);
   transition: all .26s var(--ease);
@@ -56,13 +56,13 @@
 .sh-undo:hover:not(:disabled) { color: var(--ink); }
 .sh-undo:disabled { opacity: .35; cursor: default; }
 
-.sh-hint { text-align: center; font-size: 0.7188rem; margin: 0.75rem 0 0; }
+.sh-hint { text-align: center; font-size: 0.75rem; margin: 0.75rem 0 0; }
 
 .sh-done {
   padding: 56px 36px; text-align: center;
-  border: 1px dashed var(--line-2); border-radius: 3px;
+  border: 1px dashed var(--line-2); border-radius: var(--r);
 }
-.sh-done h2 { font-size: var(--fs-h2); font-weight: 300; margin-bottom: 0.75rem; }
+.sh-done h2 { font-size: var(--fs-h2); font-weight: 500; margin-bottom: 0.75rem; }
 .sh-done .lede { margin-inline: auto; }
 .sh-done-actions { display: flex; justify-content: center; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
 
@@ -70,8 +70,7 @@
 
 .sh-read {
   position: sticky; top: calc(var(--nav-h) + 24px);
-  padding: 22px; background: var(--rose-tint);
-  border-left: 2px solid var(--rose); border-radius: 0 6px 6px 0;
+  padding: 22px; background: var(--tint); border-radius: var(--r);
 }
 .sh-read-group { margin-top: 16px; }
 .sh-read-group h3 { font-size: 1rem; font-weight: 400; margin-bottom: 0.5rem; }

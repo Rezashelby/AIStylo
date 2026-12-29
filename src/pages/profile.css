@@ -4,7 +4,7 @@
   display: flex; align-items: flex-start; justify-content: space-between;
   gap: 30px; margin-bottom: 44px;
 }
-.profile-title { font-size: clamp(1.875rem, 4vw, 2.75rem); font-weight: 300; margin: 0.75rem 0 1rem; }
+.profile-title { font-size: clamp(1.875rem, 4vw, 2.75rem); font-weight: 500; margin: 0.75rem 0 1rem; }
 
 .profile-meter { position: relative; display: grid; place-items: center; flex-shrink: 0; }
 .profile-meter span {
@@ -18,7 +18,7 @@
 
 /* ── Segmented control ───────────────────────────────────────────────── */
 
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
 .seg-btn {
   padding: 0.625rem 1.125rem; font-size: 0.7812rem; color: var(--ink-2);
   background: var(--white); transition: all .25s var(--ease);
@@ -33,20 +33,20 @@
 .opt {
   display: flex; flex-direction: column; gap: 3px;
   padding: 14px 15px; text-align: left;
-  background: var(--white); border: 1px solid var(--line); border-radius: 2px;
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--r);
   transition: all .26s var(--ease);
 }
 .opt:hover { border-color: var(--line-2); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
 .opt.active { border-color: var(--accent); background: var(--paper-2); }
 .opt strong { font-size: 0.8438rem; font-weight: 500; }
-.opt span { font-size: 0.7188rem; color: var(--ink-3); }
+.opt span { font-size: 0.75rem; color: var(--ink-3); }
 
 /* ── Number fields ───────────────────────────────────────────────────── */
 
 .field-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 
 .nfield { display: flex; flex-direction: column; gap: 6px; }
-.nfield > span { font-size: 0.6562rem; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-3); }
+.nfield > span { font-size: 0.75rem; color: var(--ink-3); }
 .nfield-input { position: relative; }
 .nfield-input .field { width: 100%; padding-right: 42px; }
 .nfield-input i {
@@ -61,17 +61,17 @@
 
 .size-preview {
   margin-top: 22px; padding: 16px 18px;
-  background: var(--paper-2); border-left: 2px solid var(--accent); border-radius: 0 2px 2px 0;
+  background: var(--paper-2); border-radius: var(--r);
 }
 .size-preview ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
 .size-preview li { display: flex; align-items: baseline; gap: 0.6875rem; flex-wrap: wrap; font-size: 0.7812rem; }
 .size-slot { min-width: 62px; color: var(--ink-3); }
 .size-preview strong { font-size: 1rem; font-weight: 500; min-width: 2rem; }
-.size-conf { font-size: 0.6562rem; letter-spacing: .1em; text-transform: uppercase; }
-.size-conf.high { color: var(--sage); }
-.size-conf.medium { color: #B8842F; }
+.size-conf { font-size: 0.75rem; }
+.size-conf.high { color: var(--good); }
+.size-conf.medium { color: var(--warn); }
 .size-conf.low { color: var(--ink-3); }
-.size-basis { color: var(--ink-3); font-size: 0.7188rem; }
+.size-basis { color: var(--ink-3); font-size: 0.75rem; }
 
 /* ── Chips ───────────────────────────────────────────────────────────── */
 
@@ -116,7 +116,7 @@
   background: var(--white); border: 1px solid var(--line); border-radius: 10px;
 }
 .account-bar > div { flex: 1; min-width: 0; }
-.account-bar.guest { background: var(--rose-tint); border-color: transparent; }
+.account-bar.guest { background: var(--tint); border-color: transparent; }
 .account-avatar {
   width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center;
   border-radius: 50%; background: var(--accent); color: var(--paper);

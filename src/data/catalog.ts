@@ -1,5 +1,5 @@
 import type { Product } from '@/types'
-import { productImage } from './imagery'
+import { garmentImage } from './imagery'
 
 type Seed = Omit<Product, 'image' | 'id'> & { id?: string }
 
@@ -137,10 +137,10 @@ const seeds: Seed[] = [
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
-export const catalog: Product[] = seeds.map((s, i) => ({
+export const catalog: Product[] = seeds.map((s) => ({
   ...s,
   id: s.id ?? slug(`${s.brand}-${s.name}`),
-  image: productImage(s.slot, s.color, i),
+  ...garmentImage(s.name, s.color),
 }))
 
 export const byId = (id: string) => catalog.find((p) => p.id === id)

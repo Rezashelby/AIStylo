@@ -1,8 +1,12 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useMemo, useRef, useState } from 'react'
+import FitCheck from '@/components/FitCheck'
+import GarmentFit from '@/components/GarmentFit'
+import LookBoard from '@/components/LookBoard'
 import ProductCard from '@/components/ProductCard'
 import SizeGuide from '@/components/SizeGuide'
 import { byId, catalog } from '@/data/catalog'
+import { checkFit, nothingFits } from '@/lib/fit'
 import { needsSize, sizeOptions, suggestFor } from '@/lib/sizing'
 import { completeLook } from '@/lib/stylist'
 import { useProfile, useShop } from '@/store'
@@ -41,10 +45,10 @@ export default function Product() {
     else navigate({ hash: '' }, { replace: true })
   }
 
-  const pairs = useMemo(() => (p ? completeLook(p, 3) : []), [p])
+  const pairs = useMemo(() => (p ? completeLook(p, 3, profile) : []), [p, profile])
   const similar = useMemo(
-    () => (p ? catalog.filter((x) => x.slot === p.slot && x.id !== p.id).slice(0, 4) : []),
-    [p],
+    () => (p ? catalog.filter((x) => x.slot === p.slot && x.id !== p.id && !nothingFits(profile, x)).slice(0, 4) : []),
+    [p, profile],
   )
 
   if (!p) {
@@ -58,6 +62,8 @@ export default function Product() {
 
   const sized = needsSize(p.slot)
   const suggestion = suggestFor(profile, p)
+  const fit = sized ? checkFit(profile, p) : null
+  const wontFit = (s: string) => fit?.sizes.some((x) => x.size === s && !x.fits) ?? false
   const options = sizeOptions(p.slot, profile.units) ?? []
   if (suggestion && !options.includes(suggestion.size)) options.push(suggestion.size)
   const size = picked?.id === p.id ? picked.size : suggestion?.size ?? null
@@ -82,59 +88,57 @@ export default function Product() {
       <nav className="crumbs" aria-label="Breadcrumb">
         <Link to="/shop">Shop</Link>
         <span aria-hidden>/</span>
-        <Link to={`/shop?slot=${p.slot}`}>{p.slot}</Link>
+        <Link to={`/shop?slot=${p.slot}`}>{PLURAL[p.slot] ?? p.slot}</Link>
         <span aria-hidden>/</span>
         <span className="muted">{p.name}</span>
       </nav>
 
       <div className="pdp-main">
         <div className="pdp-media">
-          <img src={p.image} alt={p.name} />
+          <GarmentFit p={p} checks={(fit?.sizes.find((x) => x.size === size) ?? fit?.sizes.find((x) => x.size === fit.closest))?.checks} />
         </div>
 
         <div className="pdp-info">
-          <p className="eyebrow">{p.brand}</p>
           <h1 className="pdp-title">{p.name}</h1>
-          <p className="pdp-price price">${p.price}</p>
-
-          <p className="pdp-desc">{p.description}</p>
-
-          <dl className="pdp-specs">
-            <div><dt>Material</dt><dd>{p.material}</dd></div>
-            <div><dt>Colour</dt><dd><i style={{ background: p.color }} aria-hidden />{p.colorName}</dd></div>
-            <div><dt>Dress code</dt><dd>{FORMALITY_WORDS[p.formality]}</dd></div>
-            <div><dt>Season</dt><dd>{p.seasons.join(', ')}</dd></div>
-          </dl>
+          <p className="pdp-price"><strong className="price">${p.price}</strong> {p.brand}, {p.colorName.toLowerCase()}</p>
 
           {sized && (
             <div className="pdp-sizes">
               <div className="size-head">
-                <p className="eyebrow" id="size-label">Size</p>
+                <p id="size-label">Size</p>
                 <button className="size-guide-link" onClick={openGuide}>Size guide</button>
               </div>
               <div className="size-row" ref={sizeRow} role="group" aria-labelledby="size-label">
                 {options.map((s) => (
                   <button
                     key={s}
-                    className={`size ${size === s ? 'active' : ''} ${suggestion?.size === s ? 'suggested' : ''}`}
+                    className={`size ${size === s ? 'active' : ''} ${suggestion?.size === s ? 'suggested' : ''} ${wontFit(s) ? 'wont-fit' : ''}`}
                     onClick={() => choose(s)}
                     aria-pressed={size === s}
+                    aria-label={wontFit(s) ? `${s}, won't fit you` : undefined}
                   >
                     {p.slot === 'shoes' ? s.split(' ')[1] : s}
                   </button>
                 ))}
                 {p.slot === 'shoes' && <span className="size-unit">{profile.units === 'imperial' ? 'US' : 'EU'}</span>}
               </div>
-              {missingSize ? (
-                <p className="size-hint error" role="alert">Choose a size to add this to your bag.</p>
-              ) : suggestion ? (
+              {missingSize && (
+                <p className="size-hint error" role="alert">
+                  {fit && !fit.best
+                    ? 'None of these sizes fit you. To buy it anyway, choose a size.'
+                    : 'Choose a size to add this to your bag.'}
+                </p>
+              )}
+              {fit ? (
+                <FitCheck fit={fit} size={size} />
+              ) : missingSize ? null : suggestion ? (
                 <p className="size-hint">
                   <strong>{suggestion.size}</strong> suggested from {suggestion.basis}
                   {suggestion.confidence === 'low' && ' — an estimate; a chest or waist measurement would firm it up'}.
                 </p>
               ) : (
                 <p className="size-hint">
-                  Not sure? <Link to="/profile">Add a measurement</Link> and we'll suggest your size.
+                  Not sure? <Link to="/profile#measurements">Add a measurement</Link> and we'll suggest your size.
                 </p>
               )}
             </div>
@@ -149,6 +153,15 @@ export default function Product() {
             </button>
           </div>
 
+          <p className="pdp-desc">{p.description}</p>
+
+          <dl className="pdp-specs">
+            <div><dt>Material</dt><dd>{p.material}</dd></div>
+            <div><dt>Colour</dt><dd><i style={{ background: p.color }} aria-hidden />{p.colorName}</dd></div>
+            <div><dt>Dress code</dt><dd>{FORMALITY_WORDS[p.formality]}</dd></div>
+            <div><dt>Season</dt><dd>{p.seasons.join(', ')}</dd></div>
+          </dl>
+
           <ul className="pdp-notes">
             <li>Complimentary shipping over $200</li>
             <li>Thirty-day returns, no questions</li>
@@ -161,23 +174,21 @@ export default function Product() {
         <section className="pdp-section">
           <header className="row-head">
             <div>
-              <p className="eyebrow">Styled by AIStylo</p>
-              <h2 className="section-title">Finish the look.</h2>
+              <h2 className="section-title">Finish the look</h2>
             </div>
             <span className="look-total">
               <span className="muted">Complete look</span>
               <strong className="price">${lookTotal.toLocaleString()}</strong>
             </span>
           </header>
-          <div className="pdp-pairs">
-            <figure className="pair-anchor">
-              <img src={p.image} alt="" />
-              <figcaption>This piece</figcaption>
-            </figure>
-            {pairs.map((x, i) => <ProductCard key={x.id} p={x} index={i} />)}
+          <div className="pdp-look">
+            <LookBoard items={[p, ...pairs]} label="Complete look" />
+            <div className="pdp-pairs">
+              {pairs.map((x) => <ProductCard key={x.id} p={x} />)}
+            </div>
           </div>
-          <button className="btn ghost small" onClick={() => [p, ...pairs].forEach((x) => add(x, 1, x === p ? size ?? undefined : undefined))}>
-            Add all four to bag
+          <button className="btn" onClick={() => [p, ...pairs].forEach((x) => add(x, 1, x === p ? size ?? undefined : undefined))}>
+            Add the whole look to bag
           </button>
         </section>
       )}
@@ -185,6 +196,7 @@ export default function Product() {
       {guideOpen && sized && (
         <SizeGuide
           slot={p.slot}
+          productId={p.id}
           units={profile.units}
           suggested={suggestion?.size}
           onClose={closeGuide}
@@ -194,11 +206,10 @@ export default function Product() {
       {!!similar.length && (
         <section className="pdp-section">
           <header className="section-head">
-            <p className="eyebrow">Also consider</p>
-            <h2 className="section-title">More {PLURAL[p.slot] ?? p.slot}.</h2>
+            <h2 className="section-title">More {PLURAL[p.slot] ?? p.slot}</h2>
           </header>
           <div className="grid-4">
-            {similar.map((x, i) => <ProductCard key={x.id} p={x} index={i} />)}
+            {similar.map((x) => <ProductCard key={x.id} p={x} />)}
           </div>
         </section>
       )}

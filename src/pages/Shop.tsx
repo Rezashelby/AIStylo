@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import ProductCard from '@/components/ProductCard'
 import { brands, catalog } from '@/data/catalog'
+import { nothingFits } from '@/lib/fit'
+import { hasSizing } from '@/lib/sizing'
+import { useProfile } from '@/store'
 import type { Occasion, Slot } from '@/types'
 import './shop.css'
 
@@ -25,6 +28,9 @@ export default function Shop() {
   const slot = (params.get('slot') as Slot | 'all') ?? 'all'
   const occasion = (params.get('occasion') as Occasion | 'all') ?? 'all'
   const brand = params.get('brand') ?? 'all'
+  const profile = useProfile((s) => s.profile)
+  const canFit = hasSizing(profile)
+  const fitsOnly = canFit && params.get('fits') === '1'
   const [sort, setSort] = useState<Sort>('featured')
   const [maxPrice, setMaxPrice] = useState(1000)
   // Small screens only: filters stay folded until asked for.
@@ -50,26 +56,35 @@ export default function Shop() {
         (slot === 'all' || p.slot === slot) &&
         (occasion === 'all' || p.occasions.includes(occasion as Occasion)) &&
         (brand === 'all' || p.brand === brand) &&
-        p.price <= maxPrice,
+        p.price <= maxPrice &&
+        (!fitsOnly || !nothingFits(profile, p)),
     )
     if (sort === 'price-asc') out = [...out].sort((a, b) => a.price - b.price)
     if (sort === 'price-desc') out = [...out].sort((a, b) => b.price - a.price)
     if (sort === 'name') out = [...out].sort((a, b) => a.name.localeCompare(b.name))
     return out
-  }, [slot, occasion, brand, sort, maxPrice])
+  }, [slot, occasion, brand, sort, maxPrice, fitsOnly, profile])
+
+  // Tabs and the count respond at once; the grid follows a frame later.
+  const grid = useDeferredValue(items)
 
   const clear = () => { setParams({}, { replace: true }); setMaxPrice(1000) }
-  const filtered = slot !== 'all' || occasion !== 'all' || brand !== 'all' || maxPrice < 1000
+  const filtered = slot !== 'all' || occasion !== 'all' || brand !== 'all' || maxPrice < 1000 || fitsOnly
 
   return (
     <div className="wrap shop">
       <header className="shop-head">
-        <p className="eyebrow">The collection</p>
-        <h1 className="shop-title">Considered pieces, built to combine.</h1>
-        <p className="lede">
-          Pieces chosen to work together — which is why the stylist can build
-          whole outfits from them.
-        </p>
+        <h1 className="shop-title">{SLOTS.find((s) => s.v === slot)?.label ?? 'Everything'}</h1>
+        <p className="shop-count" role="status">{items.length} {items.length === 1 ? 'piece' : 'pieces'}</p>
+        {canFit ? (
+          <label className="fits-toggle">
+            <input type="checkbox" checked={fitsOnly} onChange={(e) => set('fits', e.target.checked ? '1' : 'all')} />
+            <i aria-hidden />
+            Only what fits me
+          </label>
+        ) : (
+          <Link to="/profile#measurements" className="fits-add">Add your measurements to see what fits</Link>
+        )}
       </header>
 
       <nav className="shop-slots" aria-label="Category">
@@ -144,11 +159,9 @@ export default function Shop() {
         </button>
       </div>
 
-      <p className="shop-count muted">{items.length} {items.length === 1 ? 'piece' : 'pieces'}</p>
-
-      {items.length ? (
+      {grid.length ? (
         <div className="shop-grid">
-          {items.map((p, i) => <ProductCard key={p.id} p={p} index={i} />)}
+          {grid.map((p) => <ProductCard key={p.id} p={p} />)}
         </div>
       ) : (
         <div className="empty">

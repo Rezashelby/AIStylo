@@ -46,7 +46,7 @@ export default function Profile() {
     const f = units === 'imperial' ? 1 / 2.54 : 2.54
     const w = units === 'imperial' ? 2.2046 : 1 / 2.2046
     const conv = (v: number | undefined, factor: number) =>
-      v === undefined ? undefined : Math.round(v * factor)
+      v === undefined ? undefined : Math.round(v * factor * 10) / 10
     set({
       units,
       height: conv(profile.height, f),
@@ -54,6 +54,7 @@ export default function Profile() {
       waist:  conv(profile.waist, f),
       hips:   conv(profile.hips, f),
       inseam: conv(profile.inseam, f),
+      arm:    conv(profile.arm, f),
       weight: conv(profile.weight, w),
     })
   }
@@ -70,7 +71,6 @@ export default function Profile() {
     <div className="wrap profile-page">
       <header className="profile-head">
         <div>
-          <p className="eyebrow">Style profile</p>
           <h1 className="profile-title">What should the stylist know?</h1>
           <p className="lede">
             Everything here is optional and stays in your browser. The more you
@@ -174,11 +174,12 @@ export default function Profile() {
       </section>
 
       {/* ── Measurements ──────────────────────────────────────────────── */}
-      <section className="profile-section">
+      <section className="profile-section" id="measurements">
         <h2>Measurements</h2>
         <p className="section-note">
           A chest or waist measurement sizes you far more accurately than height
-          and weight. Give whichever you know.
+          and weight. Give whichever you know. Inseam (crotch to ankle bone) and
+          arm length (shoulder point to wrist) let us check trouser legs and sleeves.
         </p>
         <div className="field-grid">
           <NumField label="Height" unit={metric ? 'cm' : 'in'} value={profile.height}
@@ -191,6 +192,10 @@ export default function Profile() {
             onChange={(v) => set({ waist: num(v) })} />
           <NumField label="Hips" unit={metric ? 'cm' : 'in'} value={profile.hips}
             onChange={(v) => set({ hips: num(v) })} />
+          <NumField label="Inseam" unit={metric ? 'cm' : 'in'} value={profile.inseam}
+            onChange={(v) => set({ inseam: num(v) })} />
+          <NumField label="Arm length" unit={metric ? 'cm' : 'in'} value={profile.arm}
+            onChange={(v) => set({ arm: num(v) })} />
           <NumField label="Shoe size" unit={metric ? 'EU' : 'US'} value={profile.shoeSize}
             onChange={(v) => set({ shoeSize: num(v) })} />
         </div>

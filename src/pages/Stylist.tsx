@@ -157,8 +157,7 @@ export default function Stylist() {
       <div className="wrap stylist-inner">
         <header className="stylist-head">
           <div>
-            <p className="eyebrow">The stylist</p>
-            <h1 className="stylist-title">Describe the day. Get the look.</h1>
+            <h1 className="stylist-title">Your stylist</h1>
           </div>
           <div className="stylist-head-right">
             {filled > 0 && (
@@ -178,15 +177,10 @@ export default function Stylist() {
         <div className="thread scroll-thin" ref={scrollRef}>
           {empty ? (
             <div className="starter">
-              <div className="starter-mark" aria-hidden>
-                <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
-                  <path d="M12 2.6l1.9 5.6 5.6 1.9-5.6 1.9L12 17.6l-1.9-5.6L4.5 10.1l5.6-1.9L12 2.6Z" />
-                </svg>
-              </div>
               <h2>What are you dressing for?</h2>
               <p className="lede">
-                Write it plainly — the occasion, the weather, how dressed up you want
-                to be. Everything else is inferred.
+                Say where, when and how dressed up you want to be. Or start with
+                one of these.
               </p>
               <div className="starter-grid">
                 {STARTERS.map((s) => (

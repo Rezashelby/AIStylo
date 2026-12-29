@@ -1,0 +1,11 @@
+.gfit { position: relative; aspect-ratio: 4 / 5; background: var(--paper-2); border-radius: var(--r-plate); overflow: hidden; }
+.gfit img, .gfit svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gfit g { --c: var(--accent); }
+.gfit g.bad { --c: var(--danger); }
+.gfit path { fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; }
+/* A pale edge keeps the line readable on dark cloth. */
+.gfit g { filter: drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.2px #fff); }
+.gfit rect { fill: var(--c); }
+.gfit text { fill: #fff; font: 600 13.5px var(--sans); text-anchor: middle; }
+.gfit g.note rect { fill: #fff; stroke: var(--accent); stroke-width: 1.6; }
+.gfit g.note text { fill: var(--accent); }

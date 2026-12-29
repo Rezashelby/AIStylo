@@ -1,49 +1,57 @@
 /* ─────────────────────────────────────────────────────────────────────────
-   AIStylo — editorial luxury system
-   Cloud Dancer ground, ink text, oxblood for actions, dusty rose for soft
-   surfaces. Type does the
-   work: Instrument Serif for display, Inter for everything functional.
+   AIStylo — the cutting table.
+   A clean white table, garments laid out on cool grey plates, and one colour:
+   the blue of tailor's chalk. Blue marks what we worked out for you and what
+   you can act on; nothing else competes with the clothes.
    ───────────────────────────────────────────────────────────────────────── */
 
 :root {
-  /* Pantone 11-4201 Cloud Dancer, the 2026 Color of the Year. */
-  --paper:       #EFEEEA;
-  --paper-2:     #E6E4DF;
-  --paper-3:     #DCD9D2;
-  --ink:         #141210;
-  --ink-2:       #45403A;
-  /* Passes AA for small text on every ground here, the rose tint included. */
-  --ink-3:       #67615A;
-  --line:        #DCD9D2;
-  --line-2:      #C6C1B8;
-  /* Oxblood: the one colour for actions. Warm like the paper, but far
-     enough from the beige and camel products to read as the accent. */
-  --accent:      #7A1F2B;
-  /* For the accent on dark grounds (toast, filled buttons). */
-  --accent-soft: #D4949C;
-  /* Dusty rose: soft surfaces only — explanations, notes, highlights.
-     Never for actions, so it never competes with oxblood. */
-  --rose:        #C9A4A0;
-  --rose-tint:   #EADCD8;
-  --sage:        #6B7A5E;
+  --paper:       #FFFFFF;
+  /* Plates behind garments, and quiet panels. */
+  --paper-2:     #F0F2F5;
+  --paper-3:     #E3E7EC;
   --white:       #FFFFFF;
+  --ink:         #0E1116;
+  --ink-2:       #3E4650;
+  /* Passes AA for small text on white and on every plate. */
+  --ink-3:       #5F6873;
+  --line:        #DFE3E8;
+  --line-2:      #B9C1CA;
+  /* Edges of things you type in need to be seen: 3:1 on white. */
+  --field-line:  #89929D;
 
-  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
-  --sans:  'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Tailor's chalk. */
+  --accent:      #1D3FE0;
+  --accent-soft: #AFBDFF;
+  --tint:        #EBEFFF;
+  --tint-line:   #AFBDFF;
 
-  --shadow-sm: 0 1px 2px rgba(20,18,16,.05);
-  --shadow:    0 4px 20px -6px rgba(20,18,16,.12);
-  --shadow-lg: 0 24px 60px -20px rgba(20,18,16,.24);
+  --good:        #1B7A4B;
+  --warn:        #8F5B00;
+  --danger:      #B42318;
+  --danger-tint: #FDEEEC;
+
+  /* One variable family. Width does the work a second typeface used to. */
+  --sans:    'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --display: var(--sans);
+
+  --r:       10px;
+  --r-plate: 14px;
+
+  --shadow-sm: 0 1px 2px rgba(14,17,22,.05);
+  --shadow:    0 4px 20px -6px rgba(14,17,22,.12);
+  --shadow-lg: 0 24px 60px -20px rgba(14,17,22,.24);
 
   /* Fluid type scale: sizes glide between phone and desktop instead of
      jumping at breakpoints. Page titles use their own larger clamps. */
+  --fs-h1: clamp(2.125rem, 3.6vw + 1rem, 3.75rem);
   --fs-h2: clamp(1.625rem, 2.2vw + 0.875rem, 2.125rem);
   --fs-h3: clamp(1.375rem, 1.2vw + 0.875rem, 1.6875rem);
   --fs-h4: clamp(1.1875rem, .6vw + 0.9375rem, 1.375rem);
 
   --ease: cubic-bezier(.22,.61,.36,1);
   --nav-h: 68px;
-  --page: 1320px;
+  --page: 1360px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -52,27 +60,23 @@ html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  /* A barely visible paper grain: the 2026 move from flat fills to texture.
-     Tiny inline SVG, no request; multiply keeps it warm on every surface. */
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .27 0 0 0 0 .24 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    var(--paper);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 0.9375rem;
-  line-height: 1.62;
+  font-size: 1rem;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: 'kern' 1, 'liga' 1;
 }
 
 h1, h2, h3, h4 {
-  font-family: var(--serif);
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-family: var(--display);
+  font-weight: 500; font-stretch: 92%;
+  letter-spacing: -0.028em;
   line-height: 1.08;
   margin: 0;
-  font-optical-sizing: auto;
+  text-wrap: balance;
 }
 
 a { color: inherit; text-decoration: none; }
@@ -112,24 +116,18 @@ button { cursor: pointer; border: none; background: none; padding: 0; }
   }
 }
 /* Large screens get a wider page, not stretched content. */
-@media (min-width: 1440px) { :root { --page: 1440px; } }
+@media (min-width: 1440px) { :root { --page: 1560px; } }
 
 .stack { display: flex; flex-direction: column; }
 .row   { display: flex; align-items: center; }
 
 /* ── Type utilities ─────────────────────────────────────────────────────── */
 
-.eyebrow {
-  font-size: 0.6562rem;
-  font-weight: 500;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
+.eyebrow { margin: 0; font-size: 0.875rem; font-weight: 500; color: var(--ink-3); }
 
-.display { font-family: var(--serif); font-weight: 300; letter-spacing: -.03em; }
+.display { font-family: var(--display); font-weight: 500; letter-spacing: -.03em; }
 
-.lede { font-size: 1.0625rem; line-height: 1.65; color: var(--ink-2); max-width: 62ch; }
+.lede { font-size: 1.125rem; line-height: 1.5; color: var(--ink-2); max-width: 56ch; text-wrap: pretty; }
 
 .muted { color: var(--ink-3); }
 
@@ -143,10 +141,8 @@ button { cursor: pointer; border: none; background: none; padding: 0; }
   min-height: 46px; padding: 12px 24px;
   background: var(--bg); color: var(--fg);
   border: 1px solid var(--bd);
-  /* One button shape across the site: pill, sentence case — the same as
-     the header, hero, sign-in and checkout buttons. */
-  border-radius: 100px;
-  font-size: 0.875rem; font-weight: 500;
+  border-radius: var(--r);
+  font-size: 0.9375rem; font-weight: 600;
   transition: background .32s var(--ease), color .32s var(--ease),
               border-color .32s var(--ease), transform .18s var(--ease);
   white-space: nowrap;
@@ -176,12 +172,12 @@ button { cursor: pointer; border: none; background: none; padding: 0; }
   width: 100%;
   padding: 13px 16px;
   background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  font-size: 0.875rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r);
+  font-size: 1rem;
   transition: border-color .24s var(--ease), box-shadow .24s var(--ease);
 }
-.field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(122,31,43,.09); }
+.field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(29,63,224,.09); }
 .field::placeholder { color: var(--ink-3); }
 
 /* ── Motion ─────────────────────────────────────────────────────────────── */
@@ -221,19 +217,13 @@ button { cursor: pointer; border: none; background: none; padding: 0; }
 [id] { scroll-margin-top: calc(var(--nav-h) + 16px); }
 
 /* ── Touch targets ─────────────────────────────────────────────────────── */
-/* On touch screens every control is at least 44×44px to hit. Small icon
-   buttons keep their look and grow an invisible hit area instead. */
+/* On touch screens every control is at least 44×44px to hit. Text
+   links keep their look and grow taller to tap instead. */
 @media (pointer: coarse) {
-  .pcard-save::before, .ocard-save::before, .ocard-swap::before {
-    content: ''; position: absolute; inset: 50% auto auto 50%;
-    width: 44px; height: 44px; transform: translate(-50%, -50%);
-  }
-  .ocard-save { position: relative; }
-  .ocard-swap { width: 32px; height: 32px; }
   .chip, .weather-chip, .ocard-reason { min-height: 44px; }
   .nav-icon { width: 44px; height: 44px; }
   /* Taller to tap, same layout: the margin gives the padding back. */
-  .ocard-pass, .link-btn, .pq-why, .sh-undo, .crumbs a, .foot-admin {
+  .link-btn, .pq-why, .sh-undo, .crumbs a, .foot-admin {
     display: inline-block; padding-block: 13px; margin-block: -13px;
   }
   .pq-why { padding-block: 14px; margin-block: -14px; } /* smaller text */
