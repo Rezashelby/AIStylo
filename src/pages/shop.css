@@ -1,7 +1,12 @@
 .shop { padding-block: 28px 96px; }
 
 .shop-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 20px; }
-.shop-title { font-size: var(--fs-h1); }
+.shop-title { font-size: var(--fs-h1); overflow-wrap: anywhere; }
+/* On wider screens the header has the search box. */
+.shop-search { display: none; scroll-margin-top: calc(var(--nav-h) + 16px); }
+.shop-search input { scroll-margin-top: calc(var(--nav-h) + 16px); }
+.shop-found { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin: 0 0 20px; color: var(--ink-2); }
+.shop-found a, .shop-found button { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .shop-count { margin: 0; color: var(--ink-3); }
 .fits-toggle, .fits-add { margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; gap: 10px; font-weight: 500; cursor: pointer; }
 .fits-add { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
@@ -71,6 +76,7 @@
 .filters-toggle { display: none; }
 
 @media (max-width: 760px) {
+  .shop-search { display: block; margin-bottom: 16px; }
   .shop-head { margin-bottom: 12px; }
   .fits-toggle, .fits-add { margin-left: 0; width: 100%; }
   .shop-slots {

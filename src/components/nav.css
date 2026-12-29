@@ -12,7 +12,7 @@
 .nav-inner {
   height: var(--nav-h);
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 24px;
 }
@@ -44,7 +44,10 @@
 .nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
 .nav-link.active { color: var(--ink); }
 
-.nav-actions { display: flex; align-items: center; gap: 6px; justify-self: end; }
+.nav-search { width: 100%; max-width: 300px; justify-self: end; }
+.nav-icon.nav-search-link { display: none; }
+
+.nav-actions { grid-column: -2; display: flex; align-items: center; gap: 6px; justify-self: end; }
 
 /* The one primary action in the header. */
 .nav-cta {
@@ -102,7 +105,8 @@
 
 @media (max-width: 760px) {
   .nav-inner { grid-template-columns: 1fr auto; }
-  .nav-links, .nav-cta, .nav-profile, .nav-signin { display: none; }
+  .nav-links, .nav-search, .nav-cta, .nav-profile, .nav-signin { display: none; }
+  .nav-icon.nav-search-link { display: grid; }
 
   .tabbar {
     position: fixed; inset-inline: 0; bottom: 0; z-index: 70;
@@ -146,14 +150,4 @@
   .tab-label { display: none; }
   .app:has(.tabbar) { padding-bottom: calc(46px + env(safe-area-inset-bottom)); }
   .pdp-actions, .composer { bottom: calc(46px + env(safe-area-inset-bottom)) !important; }
-}
-
-/* ── Short screens (phones in landscape) ─────────────────────────────── */
-/* A 68px header plus a 68px tab bar would eat over a third of a 375px-tall
-   screen. The header scrolls away and the bar drops its labels. */
-@media (max-width: 760px) and (max-height: 480px) {
-  .nav { position: relative; }
-  .tabbar { padding-block: 2px calc(2px + env(safe-area-inset-bottom)); }
-  .tab-label { display: none; }
-  .app:has(.tabbar) { padding-bottom: calc(46px + env(safe-area-inset-bottom)); }
 }

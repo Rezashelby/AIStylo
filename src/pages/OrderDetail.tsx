@@ -1,11 +1,13 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { formatDate, orders as provider, ORDER_STATUS } from '@/lib/orders'
 import { DELIVERY, money } from '@/lib/pricing'
+import { usePage } from '@/lib/usePage'
 import { useOrders } from '@/store'
 import './order.css'
 
 /** One order. Straight after checkout (`?placed=1`) it doubles as the confirmation. */
 export default function OrderDetail() {
+  usePage('Your order', { hidden: true })
   const { id } = useParams()
   const [params] = useSearchParams()
   const order = useOrders((s) => s.orders.find((o) => o.id === id))

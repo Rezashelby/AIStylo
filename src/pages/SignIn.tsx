@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { auth, AuthError } from '@/lib/auth/provider'
+import { usePage } from '@/lib/usePage'
 import { useAuth } from '@/store'
 import './signin.css'
 
@@ -14,6 +15,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
  * required to shop or to use the stylist.
  */
 export default function SignIn() {
+  usePage('Sign in', { hidden: true })
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
   const navigate = useNavigate()

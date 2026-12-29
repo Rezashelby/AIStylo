@@ -57,6 +57,8 @@ interface ShopState {
   cart: CartLine[]
   saved: string[]
   savedLooks: Outfit[]
+  /** Product pages opened lately, newest first. */
+  viewed: string[]
   /**
    * Without a size, a sized product takes the profile's suggestion when there
    * is one (marked `suggested`), otherwise it waits for a choice in the bag.
@@ -68,6 +70,8 @@ interface ShopState {
   clear: () => void
   toggleSave: (id: string) => void
   toggleLook: (o: Outfit) => void
+  view: (id: string) => void
+  forgetViewed: () => void
   count: () => number
   subtotal: () => number
 }
@@ -86,6 +90,7 @@ export const useShop = create<ShopState>()(
       cart: [],
       saved: [],
       savedLooks: [],
+      viewed: [],
       add: (p, qty = 1, size) =>
         set((s) => {
           const fallback = size ? undefined : suggestFor(useProfile.getState().profile, p)?.size
@@ -128,6 +133,8 @@ export const useShop = create<ShopState>()(
             ? { savedLooks: s.savedLooks.filter((l) => lookKey(l) !== key) }
             : { savedLooks: [{ ...o, id: `saved-${key}` }, ...s.savedLooks] }
         }),
+      view: (id) => set((s) => ({ viewed: [id, ...s.viewed.filter((x) => x !== id)].slice(0, 13) })),
+      forgetViewed: () => set({ viewed: [] }),
       count: () => get().cart.reduce((a, l) => a + l.qty, 0),
       subtotal: () => get().cart.reduce((a, l) => a + l.qty * l.product.price, 0),
     }),
@@ -255,7 +262,7 @@ async function switchScope(next: string) {
   // must not be saved, or it would overwrite one account or the other.
   writesPaused = true
   scope = next
-  useShop.setState({ cart: [], saved: [], savedLooks: [] })
+  useShop.setState({ cart: [], saved: [], savedLooks: [], viewed: [] })
   useProfile.setState({ profile: EMPTY_PROFILE, skipped: [] })
   useOrders.setState({ orders: [] })
   writesPaused = false

@@ -12,6 +12,10 @@ import type { FitPreference, Product, SizeLabel, Slot, StyleProfile, Units } fro
 
 export const toCm = (v: number, units: Units) => (units === 'imperial' ? v * 2.54 : v)
 
+/** A garment measurement in the shopper's units. */
+export const measured = (cm: number, units: Units) =>
+  units === 'imperial' ? `${Math.round((cm / 2.54) * 2) / 2} in` : `${Math.round(cm)} cm`
+
 export interface PartCheck {
   part: Part
   /** 'bad' rules the size out; 'note' is wearable but worth knowing. */
@@ -111,7 +115,7 @@ function checkLength(part: Part, garment: number, body: number, spec: GarmentSpe
   return { part, tone: 'good', off, text: 'the right length', short: 'good' }
 }
 
-const isLength = (p: Part) => p === 'sleeve' || p === 'inseam'
+export const isLength = (p: Part) => p === 'sleeve' || p === 'inseam'
 
 /** How wrong a size is overall. Width matters more: length can often be altered. */
 const penalty = (s: SizeFit) =>
@@ -150,6 +154,40 @@ export function checkFit(profile: StyleProfile, p: Product): FitResult | null {
     closest: closest.size,
     unchecked: parts.filter((x) => !known.includes(x)),
   }
+}
+
+export interface PartShape {
+  /** The garment on the body at this size, relative to its drawing (a size M laid flat). */
+  worn: number
+  /** The shopper on the same scale, when we know the measurement. */
+  body?: number
+  /** The garment's own measurement at this size, in cm. */
+  cm: number
+}
+export type Shape = Partial<Record<Part, PartShape>>
+
+/** The size every garment is drawn in. */
+const DRAWN = GARMENT_SIZES.indexOf('M')
+
+/** What a size does to each part of a garment, so a drawing can show it to scale. */
+export function garmentShape(p: Product, size: string | null, profile: StyleProfile): Shape | null {
+  const spec = garmentSpec(p.id)
+  if (!spec) return null
+  const at = GARMENT_SIZES.indexOf(size as SizeLabel)
+  const i = at < 0 ? DRAWN : at
+  const shape: Shape = {}
+  for (const x of Object.keys(spec.parts) as Part[]) {
+    const { cm } = spec.parts[x]!
+    const body = bodyCm(profile, x)
+    let worn = cm[i]
+    if (body && !isLength(x)) {
+      // Stretch cloth opens up to the body, as far as it comfortably goes.
+      if (body > worn) worn = Math.min(body, worn * (1 + (spec.stretch ?? 0)))
+      else if (x === 'waist' && spec.drawstring) worn = body
+    }
+    shape[x] = { worn: worn / cm[DRAWN], cm: cm[i], ...(body ? { body: body / cm[DRAWN] } : {}) }
+  }
+  return shape
 }
 
 /** True only when we checked and every size was wrong; never for "don't know". */

@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom'
 import { needsSize, sizeOptions } from '@/lib/sizing'
 import { FREE_SHIPPING_FROM, shippingFor, subtotalOf } from '@/lib/pricing'
+import { usePage } from '@/lib/usePage'
 import { lineKey, useProfile, useShop } from '@/store'
 import './cart.css'
 
 export default function Cart() {
+  usePage('Your bag', { hidden: true })
   const { cart, setQty, setSize, remove, clear } = useShop()
   const units = useProfile((s) => s.profile.units)
   const unsized = cart.filter((l) => needsSize(l.product.slot) && !l.size).length

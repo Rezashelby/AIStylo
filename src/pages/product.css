@@ -79,7 +79,11 @@
 .pdp-pairs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 
 @media (max-width: 760px) {
-  .pdp-main { grid-template-columns: 1fr; gap: 36px; }
+  /* Tight enough that the garment is still in view while choosing a size. */
+  .pdp-main { grid-template-columns: 1fr; gap: 14px; }
+  .pdp-price { margin-bottom: 1rem; }
+  .size-row { gap: 6px; }
+  .size { flex: 1 0 46px; min-width: 0; padding-inline: 4px; }
   .pdp-media { position: static; }
   .pdp-look { grid-template-columns: minmax(0, 1fr); }
   /* "Finish the look" as a swipeable row instead of a squeezed grid. */

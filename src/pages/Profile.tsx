@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { usePage } from '@/lib/usePage'
 import { useAuth, useOrders, useProfile } from '@/store'
 import { formatDate, ORDER_STATUS } from '@/lib/orders'
 import { money } from '@/lib/pricing'
@@ -29,6 +30,7 @@ const COLORS = ['black', 'white', 'navy', 'brown', 'neutral', 'green', 'red', 'g
 const SLOTS: Slot[] = ['top', 'bottom', 'dress', 'outerwear', 'shoes', 'bag', 'accessory']
 
 export default function Profile() {
+  usePage('Your style profile', { hidden: true })
   const { profile, set, reset } = useProfile()
   const user = useAuth((s) => s.user)
   const signOut = useAuth((s) => s.signOut)

@@ -1,5 +1,6 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
+import SearchForm, { SearchIcon } from './SearchForm'
 import { useAuth, useShop } from '@/store'
 import './nav.css'
 
@@ -46,7 +47,11 @@ export default function Nav() {
             ))}
           </nav>
 
+          {!focused && <SearchForm className="nav-search" />}
+
           <div className="nav-actions">
+            {/* Phones: the box itself is at the top of the shop. */}
+            {!focused && <Link to="/shop#search" className="nav-icon nav-search-link" aria-label="Search clothes" title="Search"><SearchIcon /></Link>}
             <NavLink to="/stylist" className={({ isActive }) => `nav-cta ${isActive ? 'active' : ''}`}>
               <Sparkle />
               <span>Ask the stylist</span>

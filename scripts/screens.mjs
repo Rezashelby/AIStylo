@@ -41,6 +41,8 @@ const MATRIX = [
 const PAGES = [
   ['home', '/'],
   ['shop', '/shop'],
+  ['search', '/shop?q=black%20dress'],
+  ['look', '/look?items=maison-verre-silk-charmeuse-blouse,atelier-nord-wide-leg-wool-trouser,maison-verre-sculpted-heel-pump&for=evening&t=2'],
   ['product', '/product/maison-verre-silk-charmeuse-blouse'],
   ['stylist', '/stylist?q=dinner%20somewhere%20nice'],
   ['lookbook', '/lookbook'],

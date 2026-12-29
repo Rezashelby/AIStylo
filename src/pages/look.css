@@ -1,0 +1,15 @@
+.look { padding-block: 28px 96px; }
+.look-head { margin-bottom: 28px; }
+.look-head h1 { font-size: var(--fs-h1); }
+.look-head .lede { margin: 12px 0 0; }
+.look a:not([class]):where(.look-head a, .look-more a) { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.look-missing { margin: 14px 0 0; padding: 11px 14px; background: var(--paper-2); border-radius: var(--r); }
+.look-more { margin: 48px 0 0; color: var(--ink-2); }
+
+/* One look has the page to itself: the board beside what is in it. */
+@media (min-width: 761px) {
+  .look .ocard { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: clamp(28px, 5vw, 72px); align-content: start; grid-template-rows: repeat(5, auto) 1fr; }
+  .look .board { grid-row: 1 / -1; align-self: start; }
+  .look .ocard > :not(.board) { grid-column: 2; }
+  .look .ocard-foot { margin-top: 8px; }
+}

@@ -5,6 +5,7 @@ import { byId } from '@/data/catalog'
 import { SAMPLE_MEASUREMENTS } from '@/data/garments'
 import { checkFit, toCm } from '@/lib/fit'
 import { useProfile } from '@/store'
+import type { StyleProfile } from '@/types'
 import './fit-demo.css'
 
 const PIECE = byId('maison-verre-silk-charmeuse-blouse')!
@@ -19,7 +20,8 @@ function FitDemo() {
   const [arm, setArm] = useState(() => start(profile.arm, 48, 72, 56))
   const [saved, setSaved] = useState(false)
 
-  const fit = checkFit({ units: 'metric', chest, arm }, PIECE)!
+  const you: StyleProfile = { units: 'metric', chest, arm }
+  const fit = checkFit(you, PIECE)!
   const shown = fit.sizes.find((s) => s.size === fit.closest)!
   const out = (cm: number) => (metric ? cm : Math.round((cm / 2.54) * 10) / 10)
   const unit = metric ? 'cm' : 'in'
@@ -29,7 +31,7 @@ function FitDemo() {
   return (
     <section className="fdemo">
       <div className="wrap fdemo-inner">
-        <GarmentFit p={PIECE} checks={shown.checks} />
+        <GarmentFit p={PIECE} size={shown.size} profile={you} checks={shown.checks} />
         <div className="fdemo-copy">
           <h2>Know it fits before you buy it.</h2>
           <p className="lede">

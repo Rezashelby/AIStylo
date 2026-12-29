@@ -201,7 +201,7 @@ function scoreOutfit(
   return Math.round((rel * 0.42 + palette * 0.33 + coherence * 0.25) * 100)
 }
 
-const TITLES: Record<Occasion, string[]> = {
+export const TITLES: Record<Occasion, string[]> = {
   work: ['The Monday Anchor', 'Quiet Authority', 'Desk to Dinner', 'The Standing Meeting', 'Studio Hours'],
   evening: ['After Eight', 'The Long Table', 'Low Light', 'Something Poured', 'The Late Reservation'],
   weekend: ['Slow Saturday', 'The Long Walk', 'Off Duty', 'Market Morning', 'No Fixed Plans'],
@@ -310,6 +310,19 @@ export function styleRequest(
 
   outfits.sort((a, b) => b.score - a.score)
   return { intent, outfits, reply: composeReply(intent, outfits, season, profile, weather) }
+}
+
+/** A look rebuilt from its pieces alone, for example from a shared link. */
+export function describeLook(items: Product[], occasion: Occasion, title: string, profile?: StyleProfile): Outfit {
+  const intent: StyleIntent = { occasion, keywords: [] }
+  const season = currentSeason()
+  return {
+    id: `shared-${items.map((p) => p.id).join('-')}`,
+    title, occasion, items, intent,
+    rationale: rationale(items, intent, season),
+    score: scoreOutfit(items, intent, season),
+    sizes: profile ? sizesFor(items, profile) : undefined,
+  }
 }
 
 const clampFormality = (n: number) => Math.max(1, Math.min(5, n)) as Formality

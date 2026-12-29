@@ -137,11 +137,17 @@ const seeds: Seed[] = [
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
-export const catalog: Product[] = seeds.map((s) => ({
-  ...s,
-  id: s.id ?? slug(`${s.brand}-${s.name}`),
-  ...garmentImage(s.name, s.color),
-}))
+export const catalog: Product[] = seeds.map((s) => {
+  // Drawn the first time it is shown: no page needs all of them at once.
+  let drawing: ReturnType<typeof garmentImage> | undefined
+  const draw = () => (drawing ??= garmentImage(s.name, s.color))
+  return {
+    ...s,
+    id: s.id ?? slug(`${s.brand}-${s.name}`),
+    get image() { return draw().image },
+    get marks() { return draw().marks },
+  }
+})
 
 export const byId = (id: string) => catalog.find((p) => p.id === id)
 

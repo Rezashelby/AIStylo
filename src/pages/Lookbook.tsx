@@ -4,6 +4,7 @@ import OutfitCard from '@/components/OutfitCard'
 import ProductCard from '@/components/ProductCard'
 import { byId } from '@/data/catalog'
 import { styleRequest } from '@/lib/stylist'
+import { usePage } from '@/lib/usePage'
 import { useProfile, useShop } from '@/store'
 import type { Occasion } from '@/types'
 import './lookbook.css'
@@ -25,6 +26,7 @@ const EDITS: { occasion: Occasion; title: string; brief: string; query: string }
 const SAVED = -1
 
 export default function Lookbook() {
+  usePage('Lookbook', { description: 'Complete outfits for work, evenings, travel, weekends and formal occasions.' })
   const savedLooks = useShop((s) => s.savedLooks)
   const savedIds = useShop((s) => s.saved)
   // Newest first; ids for products no longer in the catalogue drop out.

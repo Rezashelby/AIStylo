@@ -4,6 +4,7 @@ import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import BagToast from '@/components/BagToast'
 import Home from '@/pages/Home'
+import { usePage } from '@/lib/usePage'
 
 // The storefront's first paint only needs Home; everything else — and the whole
 // admin bundle — loads on demand.
@@ -12,6 +13,7 @@ const Stylist  = lazy(() => import('@/pages/Stylist'))
 const Product  = lazy(() => import('@/pages/Product'))
 const Cart     = lazy(() => import('@/pages/Cart'))
 const Lookbook = lazy(() => import('@/pages/Lookbook'))
+const Look     = lazy(() => import('@/pages/Look'))
 const Profile  = lazy(() => import('@/pages/Profile'))
 const Shuffle  = lazy(() => import('@/pages/Shuffle'))
 const SignIn   = lazy(() => import('@/pages/SignIn'))
@@ -68,6 +70,7 @@ export default function App() {
             <Route path="/product/:id" element={<Product />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/lookbook" element={<Lookbook />} />
+            <Route path="/look" element={<Look />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/shuffle" element={<Shuffle />} />
             <Route path="/signin" element={<SignIn />} />
@@ -85,6 +88,7 @@ export default function App() {
 }
 
 function NotFound() {
+  usePage('Page not found', { hidden: true })
   return (
     <div className="wrap empty" style={{ paddingBlock: 130 }}>
       <h3>That page doesn't exist.</h3>

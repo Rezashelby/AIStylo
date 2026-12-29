@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
 import { catalog } from '@/data/catalog'
 import { styleRead } from '@/lib/taste'
+import { usePage } from '@/lib/usePage'
 import { useProfile } from '@/store'
 import type { Product } from '@/types'
 import './shuffle.css'
@@ -18,6 +19,7 @@ const THRESHOLD = 110
  * the stylist's scoring through `lib/taste.ts`.
  */
 export default function Shuffle() {
+  usePage('Style Shuffle', { description: 'Say yes or no to a few pieces and the stylist learns your taste.' })
   const profile = useProfile((s) => s.profile)
   const set = useProfile((s) => s.set)
   const liked = profile.liked ?? []

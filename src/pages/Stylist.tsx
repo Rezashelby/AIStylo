@@ -7,6 +7,7 @@ import { stylist } from '@/lib/ai/provider'
 import { confidenceNote, nextQuestions } from '@/lib/profileGaps'
 import { completeness } from '@/lib/sizing'
 import { localWeather } from '@/lib/weather'
+import { usePage } from '@/lib/usePage'
 import { useChat, useProfile } from '@/store'
 import './stylist.css'
 
@@ -22,6 +23,7 @@ const STARTERS = [
 const uid = () => Math.random().toString(36).slice(2, 10)
 
 export default function Stylist() {
+  usePage('Ask the stylist', { description: 'Describe where you’re going and get complete outfits in sizes checked against your measurements.' })
   const [params, setParams] = useSearchParams()
   const { messages, busy, push, update, setBusy, reset } = useChat()
   const profile = useProfile((s) => s.profile)
@@ -129,17 +131,18 @@ export default function Stylist() {
     if (last) restyle(last)
   }
 
-  // Accept a query handed over from the home page.
+  // Accept a query handed over from the home page or the search box.
+  // It joins a conversation already under way, after any reply in progress.
+  const handed = params.get('q')
   useEffect(() => {
-    const q = params.get('q')
-    if (q && !messages.length) {
-      send(q)
-      const next = new URLSearchParams(params)
-      next.delete('q')
-      setParams(next, { replace: true })
-    }
+    if (!handed || busy) return
+    const t = setTimeout(() => {
+      setParams((now) => { const next = new URLSearchParams(now); next.delete('q'); return next }, { replace: true })
+      send(handed)
+    })
+    return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [handed, busy])
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })

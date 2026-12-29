@@ -1,10 +1,11 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { startTransition, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import FitDemo from '@/components/FitDemo'
 import LookBoard from '@/components/LookBoard'
 import ProductCard from '@/components/ProductCard'
 import { catalog } from '@/data/catalog'
 import { styleRequest } from '@/lib/stylist'
+import { usePage } from '@/lib/usePage'
 import './home.css'
 
 /** Short label on the tab; the full brief is what the stylist receives. */
@@ -23,28 +24,39 @@ const FEATURED = [
 /** How long each example look stays up before the next. */
 const EXAMPLE_MS = 5200
 
+/** Coming back to this page must restore the scroll position, so build it at once. */
+let builtBefore = false
+
 export default function Home() {
+  usePage('AIStylo: outfits for where you’re going')
   const [q, setQ] = useState('')
   const nav = useNavigate()
   const featured = catalog.filter((p) => FEATURED.includes(p.name))
 
-  // Real engine output, not a mock-up: the hero shows what the stylist does.
-  const examples = useMemo(
-    () => PROMPTS.map((p) => ({ ...p, look: styleRequest(p.brief, 1).outfits[0] }))
-      .filter((e) => e.look),
-    [],
-  )
   const [shown, setShown] = useState(0)
   const [paused, setPaused] = useState(false)
   useEffect(() => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (paused || still || examples.length < 2) return
-    const t = setTimeout(() => setShown((i) => (i + 1) % examples.length), EXAMPLE_MS)
+    if (paused || still) return
+    const t = setTimeout(() => setShown((i) => (i + 1) % PROMPTS.length), EXAMPLE_MS)
     return () => clearTimeout(t)
-  }, [shown, paused, examples.length])
+  }, [shown, paused])
   // The tab responds at once; the board follows a frame later.
   const laid = useDeferredValue(shown)
-  const ex = examples[laid]
+  // Real engine output, not a mock-up: the hero shows what the stylist does.
+  const ex = PROMPTS[laid]
+  const look = useMemo(() => styleRequest(ex.brief, 1).outfits[0], [ex])
+
+  // On a first visit the top of the page appears before the rest is built.
+  const [whole, setWhole] = useState(builtBefore)
+  useEffect(() => {
+    if (builtBefore) return
+    const t = setTimeout(() => {
+      builtBefore = true
+      startTransition(() => setWhole(true))
+    }, 60)
+    return () => clearTimeout(t)
+  }, [])
 
   const go = (text: string) => {
     const v = text.trim()
@@ -70,20 +82,20 @@ export default function Home() {
             </form>
           </div>
 
-          {ex && (
+          {look && (
             <div
               className="hero-look"
               onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
               onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
             >
               <div className="hero-tabs" role="group" aria-label="Example occasions">
-                {examples.map((e, i) => (
+                {PROMPTS.map((e, i) => (
                   <button key={e.label} aria-pressed={i === shown} onClick={() => setShown(i)}>{e.label}</button>
                 ))}
               </div>
-              <LookBoard key={laid} items={ex.look.items} label={`Outfit for: ${ex.brief}`} />
+              <LookBoard key={laid} items={look.items} label={`Outfit for: ${ex.brief}`} />
               <Link to={`/stylist?q=${encodeURIComponent(ex.brief)}`} className="hero-more">
-                <span>{ex.look.items.length} pieces, ${ex.look.items.reduce((a, p) => a + p.price, 0).toLocaleString()}</span>
+                <span>{look.items.length} pieces, ${look.items.reduce((a, p) => a + p.price, 0).toLocaleString()}</span>
                 <strong>See more looks like this <Arrow /></strong>
               </Link>
             </div>
@@ -91,17 +103,21 @@ export default function Home() {
         </div>
       </section>
 
-      <FitDemo />
+      {whole ? (
+        <>
+          <FitDemo />
 
-      <section className="wrap home-shop">
-        <header className="row-head">
-          <h2 className="section-title">Start with one good piece</h2>
-          <Link to="/shop" className="btn ghost small">Shop everything</Link>
-        </header>
-        <div className="grid-4">
-          {featured.map((p) => <ProductCard key={p.id} p={p} />)}
-        </div>
-      </section>
+          <section className="wrap home-shop">
+            <header className="row-head">
+              <h2 className="section-title">Start with one good piece</h2>
+              <Link to="/shop" className="btn ghost small">Shop everything</Link>
+            </header>
+            <div className="grid-4">
+              {featured.map((p) => <ProductCard key={p.id} p={p} />)}
+            </div>
+          </section>
+        </>
+      ) : <div style={{ minHeight: '100vh' }} />}
     </>
   )
 }

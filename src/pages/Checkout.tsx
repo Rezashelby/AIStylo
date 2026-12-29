@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { orders, price, type Address } from '@/lib/orders'
 import { DELIVERY, FREE_SHIPPING_FROM, money, shippingFor, subtotalOf, type DeliveryOption } from '@/lib/pricing'
 import { needsSize } from '@/lib/sizing'
+import { usePage } from '@/lib/usePage'
 import { useAuth, useOrders, useShop } from '@/store'
 import './checkout.css'
 
@@ -26,6 +27,7 @@ const MESSAGES: Partial<Record<Field, string>> = {
  * page says before the shopper commits.
  */
 export default function Checkout() {
+  usePage('Checkout', { hidden: true })
   const cart = useShop((s) => s.cart)
   const clear = useShop((s) => s.clear)
   const user = useAuth((s) => s.user)

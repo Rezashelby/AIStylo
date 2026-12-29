@@ -3,6 +3,7 @@ import Dashboard from './pages/Dashboard'
 import Products from './pages/Products'
 import Orders from './pages/Orders'
 import Insights from './pages/Insights'
+import { usePage } from '@/lib/usePage'
 import './admin.css'
 
 const NAV = [
@@ -13,6 +14,7 @@ const NAV = [
 ]
 
 export default function Admin() {
+  usePage('Admin', { hidden: true })
   return (
     <div className="admin">
       <aside className="admin-side">

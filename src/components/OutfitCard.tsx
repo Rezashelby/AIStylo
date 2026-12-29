@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import LookBoard from './LookBoard'
 import { lookKey, useProfile, useShop } from '@/store'
+import { lookPath } from '@/lib/share'
 import { feedbackOptions, feedbackPatch, swapPiece, type LookFeedback } from '@/lib/stylist'
 import type { Outfit, Slot } from '@/types'
 import './outfit-card.css'
@@ -20,9 +21,11 @@ interface Props {
    * sentence itself.
    */
   onFeedback?: (note: string) => void
+  /** A look someone shared: no swapping, no feedback. */
+  readOnly?: boolean
 }
 
-export default function OutfitCard({ o, onFeedback }: Props) {
+export default function OutfitCard({ o, onFeedback, readOnly }: Props) {
   const add = useShop((s) => s.add)
   const toggleLook = useShop((s) => s.toggleLook)
   const [look, setLook] = useState(o)
@@ -66,6 +69,20 @@ export default function OutfitCard({ o, onFeedback }: Props) {
     else setNote(note)
   }
 
+  const [shared, setShared] = useState<'copied' | string | null>(null)
+  // A swapped look is a different look, with a different link.
+  useEffect(() => setShared(null), [look])
+  const share = async () => {
+    const url = window.location.origin + lookPath(look)
+    // Phones have a proper share sheet; elsewhere a copied link is quicker.
+    if ('share' in navigator && window.matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title: look.title, url }); return }
+      catch (err) { if ((err as Error).name === 'AbortError') return }
+    }
+    try { await navigator.clipboard.writeText(url); setShared('copied') }
+    catch { setShared(url) }
+  }
+
   return (
     <article className="ocard">
       <LookBoard items={look.items} label={look.title} />
@@ -77,6 +94,8 @@ export default function OutfitCard({ o, onFeedback }: Props) {
             <span className="price">${total.toLocaleString()}</span> for {look.items.length} pieces{swapped && ', edited'}
           </p>
         </div>
+        <div className="ocard-tools">
+        <button className="ocard-save" onClick={share} aria-label={`Share ${look.title}`} title="Share"><ShareIcon /></button>
         <button
           className={`ocard-save ${isSaved ? 'on' : ''}`}
           onClick={() => toggleLook(look)}
@@ -85,7 +104,14 @@ export default function OutfitCard({ o, onFeedback }: Props) {
         >
           <Heart />
         </button>
+        </div>
       </header>
+      {shared && (
+        <p className="ocard-note" role="status">
+          {shared === 'copied' ? 'Link copied. Anyone with it can see this look, but not your sizes.'
+            : <>Copy this link: <input className="field" readOnly value={shared} aria-label="Link to this look" onFocus={(e) => e.target.select()} /></>}
+        </p>
+      )}
 
       <p className="ocard-why">{look.rationale}</p>
 
@@ -101,7 +127,7 @@ export default function OutfitCard({ o, onFeedback }: Props) {
                 </span>
               )}
               <span className="price">${p.price}</span>
-              <button
+              {!readOnly && <button
                 className="ocard-swap"
                 onClick={() => swap(p.id, p.slot)}
                 aria-label={`Swap the ${p.name} for another ${SLOT_LABEL[p.slot]?.toLowerCase() ?? p.slot}`}
@@ -109,7 +135,7 @@ export default function OutfitCard({ o, onFeedback }: Props) {
                 disabled={exhausted === p.id}
               >
                 {exhausted === p.id ? 'No others' : <><SwapIcon /> Swap</>}
-              </button>
+              </button>}
             </li>
           )
         })}
@@ -131,7 +157,7 @@ export default function OutfitCard({ o, onFeedback }: Props) {
 
       <footer className="ocard-foot">
         <div className="ocard-actions">
-          {!note && (
+          {!note && !readOnly && (
             <button className="ocard-pass" onClick={() => setAsking((v) => !v)} aria-expanded={asking}>
               {asking ? 'Never mind' : 'Not for me'}
             </button>
@@ -142,6 +168,14 @@ export default function OutfitCard({ o, onFeedback }: Props) {
         </div>
       </footer>
     </article>
+  )
+}
+
+function ShareIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M12 15V4m0 0L8 8m4-4 4 4M5 12.5V20h14v-7.5" />
+    </svg>
   )
 }
 

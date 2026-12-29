@@ -1,0 +1,13 @@
+.search { position: relative; }
+.search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+.search input {
+  width: 100%; min-height: 44px; padding: 8px 12px 8px 40px;
+  background: var(--paper-2); border: 1px solid transparent; border-radius: var(--r);
+  font-size: 0.9375rem; -webkit-appearance: none; appearance: none;
+  transition: border-color .2s var(--ease), background .2s var(--ease);
+}
+.search input::placeholder { color: var(--ink-3); opacity: 1; }
+.search input:hover { border-color: var(--line-2); }
+.search input:focus { background: var(--white); border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: -1px; }
+/* 16px stops iPhones zooming in on focus. */
+@media (max-width: 760px) { .search input { min-height: 48px; font-size: 1rem; } }

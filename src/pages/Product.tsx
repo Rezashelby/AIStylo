@@ -1,14 +1,16 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import FitCheck from '@/components/FitCheck'
 import GarmentFit from '@/components/GarmentFit'
 import LookBoard from '@/components/LookBoard'
 import ProductCard from '@/components/ProductCard'
 import SizeGuide from '@/components/SizeGuide'
 import { byId, catalog } from '@/data/catalog'
-import { checkFit, nothingFits } from '@/lib/fit'
+import { SAMPLE_MEASUREMENTS, type Part } from '@/data/garments'
+import { checkFit, garmentShape, listWords, measured, nothingFits } from '@/lib/fit'
 import { needsSize, sizeOptions, suggestFor } from '@/lib/sizing'
 import { completeLook } from '@/lib/stylist'
+import { usePage } from '@/lib/usePage'
 import { useProfile, useShop } from '@/store'
 import './product.css'
 
@@ -18,6 +20,11 @@ const GUIDE_HASH = '#size-guide'
 const PLURAL: Record<string, string> = {
   top: 'tops', bottom: 'bottoms', dress: 'dresses', outerwear: 'outerwear',
   shoes: 'shoes', bag: 'bags', accessory: 'accessories',
+}
+/** Where on the garment, after a number: "105 cm around the chest". */
+const GARMENT_PART: Record<Part, string> = {
+  chest: 'around the chest', waist: 'around the waist', hips: 'around the hips',
+  sleeve: 'along the sleeve', inseam: 'down the inside leg',
 }
 const FORMALITY_WORDS = ['', 'Relaxed', 'Casual', 'Smart casual', 'Polished', 'Formal']
 
@@ -51,6 +58,12 @@ export default function Product() {
     [p, profile],
   )
 
+  usePage(p ? `${p.name} by ${p.brand}` : 'Piece not found', { description: p?.description, hidden: !p })
+  const viewed = useShop((s) => s.viewed)
+  const recent = viewed.filter((x) => x !== id).flatMap((x) => byId(x) ?? []).slice(0, 4)
+  const known = Boolean(p)
+  useEffect(() => { if (known) useShop.getState().view(id) }, [id, known])
+
   if (!p) {
     return (
       <div className="wrap empty" style={{ paddingBlock: 120 }}>
@@ -67,6 +80,10 @@ export default function Product() {
   const options = sizeOptions(p.slot, profile.units) ?? []
   if (suggestion && !options.includes(suggestion.size)) options.push(suggestion.size)
   const size = picked?.id === p.id ? picked.size : suggestion?.size ?? null
+
+  // With no size chosen yet, draw the one that comes closest.
+  const drawn = size ?? fit?.closest ?? null
+  const shape = sized && !fit && size ? garmentShape(p, size, profile) : null
 
   const choose = (s: string) => { setPicked({ id: p.id, size: s }); setMissingSize(false) }
 
@@ -95,7 +112,7 @@ export default function Product() {
 
       <div className="pdp-main">
         <div className="pdp-media">
-          <GarmentFit p={p} checks={(fit?.sizes.find((x) => x.size === size) ?? fit?.sizes.find((x) => x.size === fit.closest))?.checks} />
+          <GarmentFit key={p.id} p={p} size={drawn} profile={profile} checks={fit?.sizes.find((x) => x.size === drawn)?.checks} />
         </div>
 
         <div className="pdp-info">
@@ -138,6 +155,12 @@ export default function Product() {
                 </p>
               ) : (
                 <p className="size-hint">
+                  {shape && (
+                    <>
+                      The {size} measures {listWords((Object.keys(shape) as Part[]).map((x) => `${measured(shape[x]!.cm, profile.units)} ${GARMENT_PART[x]}`))}
+                      {SAMPLE_MEASUREMENTS && ' (sample figures)'}.{' '}
+                    </>
+                  )}
                   Not sure? <Link to="/profile#measurements">Add a measurement</Link> and we'll suggest your size.
                 </p>
               )}
@@ -210,6 +233,18 @@ export default function Product() {
           </header>
           <div className="grid-4">
             {similar.map((x) => <ProductCard key={x.id} p={x} />)}
+          </div>
+        </section>
+      )}
+
+      {!!recent.length && (
+        <section className="pdp-section">
+          <header className="row-head">
+            <h2 className="section-title">Recently viewed</h2>
+            <button className="btn ghost small" onClick={() => useShop.getState().forgetViewed()}>Clear</button>
+          </header>
+          <div className="grid-4">
+            {recent.map((x) => <ProductCard key={x.id} p={x} />)}
           </div>
         </section>
       )}

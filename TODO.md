@@ -36,6 +36,11 @@ Effort: **S** under a day · **M** a few days · **L** a week or more.
 - [ ] **Real product photography** — L
   The drawn placeholders hold the whole brand back. Consistent shots on an
   off-white background; on-model images where possible.
+- [x] **Size animation on product pages** — the garment resizes from its own
+  measurements while the shopper's outline stays put. Not 3D, on purpose:
+  small brands have no 3D models of their clothes.
+- [ ] **Scroll story for one featured garment** — M, needs real close-up photos.
+  Collar, cloth, cuff as you scroll. Home page only, never on product pages.
 - [ ] **Image gallery and zoom on product pages** — S once photos exist
 - [ ] **Dark mode** (optional) — M
   Tokens are already in place. Offered, not yet decided.
@@ -93,9 +98,12 @@ sideways scroll or a hero below the fold, warns on small tap targets) and
   (= 1280 at 200% zoom), 1280, 1440, 1920, 2560, in Chrome: `npm run screens`.
 - [ ] **Real devices** — Safari on iPhone, Chrome on Android, Firefox and
   Safari on desktop. The script runs Chrome only.
-- [x] **Core Web Vitals on mobile** — all five main pages "good" on a
-  throttled phone (`npm run vitals`). Thin margins to watch: home LCP
-  ~2.35s (target 2.5s), product INP ~190ms (target 200ms).
+- [ ] **Core Web Vitals on mobile** — failing again on `npm run vitals`,
+  before and after the redesign. Readings swing a lot with other work on the
+  machine, so measure on an idle one. Done: font served from the site, garment
+  pictures drawn only when shown, home page shows its top first. What is left
+  is mostly React starting up on a slow processor; the next step is
+  pre-rendering pages at build time so words appear before scripts run.
 - [x] **200% browser zoom** — covered by the 640px run, no sideways scroll.
 - [x] **Large default font size** — all text sizes are `rem`, so they follow
   the shopper's browser setting; `npm run screens -- --text=150` passes.
@@ -105,14 +113,22 @@ sideways scroll or a hero below the fold, warns on small tap targets) and
 - [ ] **Reviews with a fit score** ("runs small / true / large") — M · **Backend**
   Aggregate the fit answers above the reviews and feed them into size
   suggestions.
-- [ ] **Keyword search** — S
-  Search box in the header for people who know what they want; hand
-  sentence-length queries to the stylist.
-- [ ] **Recently viewed** — S
-- [ ] **Shareable look links** — S
-  Encode a look's product ids in the URL; open them as a read-only card.
-- [ ] **Per-page titles and meta tags** — S
-  Every page currently has the same `<title>`; bad for search and link previews.
+- [x] **Keyword search** — S
+  Search box in the header (top of the shop on phones). Handles colours,
+  synonyms, small typos, "under $200" and "no heels"; sentences go to the
+  stylist (`src/lib/search.ts`). Colour names are mapped by hand, so a new
+  brand's colours need adding.
+- [x] **Recently viewed** — S
+  On product pages, kept on the shopper's device, with a Clear button.
+- [x] **Shareable look links** — S
+  Share button on every look. The link holds product ids only, never sizes or
+  measurements; the visitor sees their own sizes.
+- [x] **Per-page titles and descriptions** — S
+  Personal pages, search results and shared looks are kept out of search
+  engines (`src/lib/usePage.ts`).
+- [ ] **Link previews per page** — S, with pre-rendering (section 3)
+  WhatsApp and similar apps don't run scripts, so every link currently
+  previews with the same general title and no picture.
 - [ ] **Back-in-stock and price-drop alerts** — M · **Backend**
 
 ## 5. "How it works" — the engine, shown live
@@ -375,6 +391,13 @@ don't win customers.
 - [ ] **Passkeys and Google/Apple sign-in** — M · **Backend**, after auth
 - [ ] **Stylist API** — L · **Backend**
   Hosted model behind `VITE_STYLIST_API` (`src/lib/ai/provider.ts`).
+- [ ] **Smarter matching with an AI model** — parked until later
+  First choice Qwen3-Embedding-0.6B (Apache 2.0, small server needed). Start
+  with 100 realistic requests and compare it with today's stylist; adopt it
+  only if clearly better, and fine-tune only once there is real shopper data.
+  Budget, stock, exclusions and fit stay as rules. Later, if needed:
+  Qwen3.5-4B for complicated requests, Marqo-FashionSigLIP once there are
+  real photos.
 
 ## 9. Stylist engine and scale
 
@@ -500,8 +523,8 @@ speed.** No separate vector database and no MongoDB.
 
 ## 10. Housekeeping
 
-- [ ] **Commit the work so far.** Nothing from the recent sessions is
-  committed.
+- [ ] **Commit the work since the redesign:** size animation, speed work,
+  search, sharing, recently viewed, page titles. Include `public/fonts`.
 - [ ] **Brand name.** Metis was ruled out; Aplomb is the leading candidate.
   Check trademarks (classes 25 and 35), the .com domain and social handles
   before renaming.

@@ -40,7 +40,7 @@
   .fdemo-inner { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   /* Garment and sliders on one screen, so moving one shows in the other. */
   .fdemo .gfit { aspect-ratio: 8 / 7; }
-  .fdemo .gfit img, .fdemo .gfit svg { inset: -20% 0 auto; height: auto; aspect-ratio: 4 / 5; }
+  .fdemo .gfit img, .fdemo .gfit canvas, .fdemo .gfit svg { inset: -20% 0 auto; height: auto; aspect-ratio: 4 / 5; }
   .fdemo-inner { display: flex; flex-direction: column; align-items: stretch; }
   .fdemo-copy { display: contents; }
   .fdemo h2, .fdemo .lede { order: -1; margin: 0; }
