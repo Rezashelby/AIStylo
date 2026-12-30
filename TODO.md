@@ -212,34 +212,50 @@ Each step: a plain-language headline, a timing in ms, and an expandable
 
 ## 6. Brand admin panel (brand partner portal)
 
-Today `/admin` is one store-wide panel. AIStylo sells several brands
-(Maison Verre, Atelier Nord, Studio Lin, Côte Atelier), and each needs its
-own login that manages **its own** products and sees **its own** results —
-never another brand's. The store team keeps the full panel above all of it.
+A company owns one or more brands and manages **its own** products and
+results, never another company's. The AIStylo team works above all of them.
+The companies, roles and views below work as a demo in the browser; real
+logins and protection need the server.
 
 ### Access and roles — M · **Backend**
-- [ ] **Two kinds of admin:** *platform* (the AIStylo team: owner, manager,
-  staff — the roles already in `admin_users`) and *brand* (brand owner,
-  brand editor, brand viewer), each brand user tied to one `brands.id`.
+- [x] **Companies, brands and roles** (`src/admin/access.ts`, `team.ts`).
+  AIStylo: global admin, platform manager, support. Company: owner, admin,
+  catalogue manager, order manager, finance, viewer — the last four can be
+  limited to some brands. Nobody can grant more than they hold, change their
+  own access, or remove the last owner. Tables are in the schema.
+- [ ] **Admin sign-in.** Today anyone who opens `/admin` is the global admin.
+  Must be closed before the site is public.
+- [ ] **Same rules on the server**, including the last-owner rule, on every
+  request. The browser version only hides things.
 - [ ] **Enforced in the database, not just the UI:** Postgres row-level
   security on products, variants, media, order items and analytics, keyed
   on the signed-in user's brand, so a bug in a page can never show another
   brand's data. Covered by tests that try to cross brands.
-- [ ] **Invites:** the platform team invites a brand; the brand owner invites
-  their own team. Passwordless sign-in like customers, plus required
+- [ ] **Send the invites:** the flow exists, the email and the accept link
+  don't. Passwordless sign-in like customers, plus required
   two-factor (passkey or authenticator app) for every admin.
-- [ ] **Audit log:** who changed which product, price or stock, and when —
+- [ ] **Audit log:** changes to people, brands and companies are recorded
+  (demo). Still to add: who changed which product, price or stock, and when —
   visible to the brand and the platform team.
 
 ### What a brand can do — L · **Backend**
 - [ ] **Dashboard:** revenue, units, returns, best sellers, low stock — their
   brand only, with date ranges and comparison to the previous period.
-- [ ] **Products:** create and edit (name, description, material, colour,
+- [x] **Tags on every product:** best for (wedding guest, job interview…),
+  style, cut and practical, from one fixed list (`src/data/tags.ts`).
+- [ ] **Use the tags fully in suggestions** — once brand products are in the
+  shop: tag the original 29 the same way, and give a named event ("wedding
+  guest") more weight than an ordinary word. Today it counts as a word match.
+- [ ] **Show approved products in the shop** — needs the server; the shop's
+  catalogue is still fixed in `src/data/catalog.ts`, and those 29 can't be
+  edited in the admin.
+- [ ] **Products:** the form is built (demo); still to connect. Create and edit (name, description, material, colour,
   sizes and stock per size, price), upload photos, set occasion, season and
   dress code. Every save re-embeds the product so the stylist sees it
   immediately.
-- [ ] **Approval flow:** new products and big edits go to the platform team
-  for review before going live (status: draft → in review → live), so the
+- [ ] **Approval flow:** works in the demo, including asking for changes. On the
+  server, an approved product must stay on sale while its edits wait. New products and big edits go to the platform team
+  for review before going live (status: draft → in review → changes needed or live), so the
   catalogue stays consistent and the stylist's tags stay accurate.
 - [ ] **Bulk tools:** CSV import/export for products and stock; bulk price
   and status changes.
@@ -262,23 +278,25 @@ The fit check calculates from the numbers a brand types in, never from its
 photos. Without good numbers a product can still be sold, but shows no fit
 advice.
 
-- [ ] **Measurement form per product:** one number per size for each part that
+- [x] **Measurement form per product:** one number per size for each part that
   piece needs (`src/data/garments.ts`): tops, dresses and outerwear at least
   chest, plus sleeve if it has one; bottoms waist and hips, plus inseam for
   trousers. Also stretch, whether a tailor can shorten it, and a drawstring.
-- [ ] **One way to measure:** garment laid flat, a picture for each part. The
+- [x] **One way to measure:** garment laid flat, a picture for each part. The
   form says "armpit to armpit, laid flat" and doubles it itself, so nobody
   mixes flat width with full circumference. Accept cm or inches.
-- [ ] **Intended room:** ask which body each size is made for and work out the
+- [x] **Intended room:** ask which body each size is made for and work out the
   room from that; brands rarely know it as a number.
-- [ ] **Brands' own size names:** 36/38/40, 8/10/12, one size. Today every
-  piece must be XS–XXL.
-- [ ] **Checks before publishing:** missing sizes, a size smaller than the one
+- [x] **Brands' own size names** in the form and the fit check: 36/38/40,
+  8/10/12, one size.
+- [ ] **The same in the shop:** its product page, size guide and size buttons
+  still assume XS–XXL.
+- [x] **Checks before publishing:** missing sizes, a size smaller than the one
   below it, numbers outside a believable range, likely flat widths or inches.
   Each message says what to fix.
-- [ ] **Preview:** the brand sees which size sample shoppers would be told to
+- [x] **Preview:** the brand sees which size sample shoppers would be told to
   buy, and corrects anything that looks wrong before publishing.
-- [ ] **Photo rules, checked on upload:** main photo is the front of the whole
+- [x] **Photo rules, checked on upload:** main photo is the front of the whole
   garment, straight on, plain background, minimum size; extra angles and
   on-model photos welcome.
 - [ ] **Measuring lines on the photo:** the brand drags the chest, waist, hip
@@ -286,19 +304,20 @@ advice.
   fit advice shows as text only.
 
 ### What the platform team gets on top — M · **Backend**
-- [ ] **Brands list:** onboard, pause or remove a brand; set its commission.
-- [ ] **Review queue** for brand-submitted products and edits.
+- [x] **Companies list:** add, rename and pause a company, add its brands.
+  Pausing closes the admin to its people but does not hide its products yet.
+- [x] **Review queue** (Products, filtered by "Waiting for approval") for brand-submitted products and edits.
 - [ ] **Cross-brand view:** everything the current `/admin` shows, filterable
   by brand.
-- [ ] **Act as a brand** (read-only by default, logged) for support.
+- [ ] **View as someone** — works for the global admin and is logged. Make it
+  read-only by default once accounts are real.
 
 ### Design — M
 - [ ] Same design system as the storefront, with the brand's name and logo in
   the header so nobody is ever unsure which brand they are editing.
 - [ ] Fully responsive — brands check sales and mark orders shipped from a
   phone (stacked tables, already in place for `/admin`).
-- [ ] Until the backend exists, build the brand views on the current mock
-  admin data, filtered by brand, behind a brand switcher in demo mode.
+- [x] Brand views on the sample admin data, filtered by the person's brands.
 
 ## 7. Differentiators
 

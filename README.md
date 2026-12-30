@@ -73,8 +73,18 @@ download) and expect a fresh `npm run build`.
   carries a layer, heat removes them. Nothing is stored
 
 **Admin** (`/admin`)
+- Companies — the global admin adds a company, its brands and its first owner;
+  the owner invites everyone else
+- Roles — three for the AIStylo team, six for a company, optionally limited to
+  some brands. Rules in `src/admin/access.ts`; each person sees only their own
+  brands' products and orders. "View as" opens the admin as anyone
+  *(demo: saved in the browser, no real admin sign-in and no emails yet)*
 - Dashboard — revenue, orders, AOV, best sellers, low stock
 - Products — searchable table, filters, bulk selection, stock meters
+- Add product — photos, details, tags from a fixed list (`src/data/tags.ts`), stock and garment measurements per size, with
+  checks for the usual mistakes and a preview of the size advice. Brands send
+  it for approval; AIStylo approves or asks for changes *(demo: saved in the
+  browser, not shown in the shop yet)*. Rules in `src/admin/draft.ts`
 - Orders — status filters, detail drawer, fulfilment actions
 - Stylist insights — what shoppers asked for, and which requests the catalogue
   answered badly. Low match quality at high volume is a buying signal.
@@ -184,7 +194,7 @@ pipeline.
 src/
   components/   Nav, Footer, ProductCard, OutfitCard, ProfileQuestions
   pages/        Home, Shop, Stylist, Product, Cart, Lookbook, Profile
-  admin/        Admin shell + Dashboard, Products, Orders, Insights
+  admin/        access.ts (roles), team.ts (companies, people), pages/
   lib/          intent.ts, stylist.ts, sizing.ts, profileGaps.ts, ai/provider.ts
   data/         catalog.ts, garments.ts, garment-marks.json (generated)
   store/        Zustand: cart, saved items, chat

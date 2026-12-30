@@ -1,11 +1,24 @@
 import { useMemo, useState } from 'react'
-import { money, stock } from '../data'
-import { brands } from '@/data/catalog'
+import { Link } from 'react-router-dom'
+import { money, stock as allStock } from '../data'
+import { useAccess } from '../team'
+import { STATUS, asProduct, stockOf, useProducts, type ProductStatus } from '../products'
 import type { Slot } from '@/types'
 
 type SortKey = 'name' | 'price' | 'stock' | 'sold'
 
 export default function Products() {
+  const { can, sees, brands } = useAccess()
+  const mayEdit = can('products.edit')
+  const added = useProducts((s) => s.items)
+  const [status, setStatus] = useState<ProductStatus | 'all'>('all')
+  const stock = useMemo(() => [
+    ...added.filter((d) => brands.some((b) => b.id === d.brandId)).map((d) => ({
+      product: asProduct(d, brands.find((b) => b.id === d.brandId)!.name), stock: stockOf(d), sold30d: 0, added: d.status as ProductStatus | null,
+    })),
+    ...allStock.filter((s) => sees(s.product)).map((s) => ({ ...s, added: null })),
+  ], [added, brands, sees])
+  const waiting = stock.filter((s) => s.added === 'review').length
   const [q, setQ] = useState('')
   const [slot, setSlot] = useState<Slot | 'all'>('all')
   const [brand, setBrand] = useState('all')
@@ -16,6 +29,7 @@ export default function Products() {
     const term = q.trim().toLowerCase()
     let out = stock.filter(
       (s) =>
+        (status === 'all' || (s.added ?? 'live') === status) &&
         (slot === 'all' || s.product.slot === slot) &&
         (brand === 'all' || s.product.brand === brand) &&
         (!term ||
@@ -27,10 +41,11 @@ export default function Products() {
       name:  (a, b) => a.product.name.localeCompare(b.product.name),
       price: (a, b) => b.product.price - a.product.price,
       stock: (a, b) => a.stock - b.stock,
-      sold:  (a, b) => b.sold30d - a.sold30d,
+      // New ones first: they have sold nothing yet, and are what you came to work on.
+      sold:  (a, b) => Number(!!b.added) - Number(!!a.added) || b.sold30d - a.sold30d,
     }
     return [...out].sort(by[sort])
-  }, [q, slot, brand, sort])
+  }, [stock, q, slot, brand, sort, status])
 
   const allChecked = rows.length > 0 && selected.length === rows.length
   const toggleAll = () => setSelected(allChecked ? [] : rows.map((r) => r.product.id))
@@ -42,12 +57,12 @@ export default function Products() {
       <header className="apage-head">
         <div>
           <h1 className="apage-title">Products</h1>
-          <p className="apage-sub">{stock.length} in the catalogue · {stock.filter((s) => s.stock === 0).length} out of stock</p>
+          <p className="apage-sub">{stock.length} {stock.length === 1 ? 'product' : 'products'} · {stock.filter((s) => s.stock === 0 && s.added === null).length} out of stock{waiting > 0 && ` · ${waiting} waiting for approval`}</p>
         </div>
-        <div className="row" style={{ gap: 8 }}>
+        {mayEdit && <div className="row" style={{ gap: 8 }}>
           <button className="abtn ghost">Import</button>
-          <button className="abtn">Add product</button>
-        </div>
+          <Link to="/admin/products/new" className="abtn">Add product</Link>
+        </div>}
       </header>
 
       <div className="atoolbar">
@@ -62,9 +77,13 @@ export default function Products() {
             <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>
           ))}
         </select>
-        <select className="afield" value={brand} onChange={(e) => setBrand(e.target.value)} aria-label="Filter by brand">
+        {brands.length > 1 && <select className="afield" value={brand} onChange={(e) => setBrand(e.target.value)} aria-label="Filter by brand">
           <option value="all">All brands</option>
-          {brands.map((b) => <option key={b} value={b}>{b}</option>)}
+          {brands.map((b) => <option key={b.id} value={b.name}>{b.name}</option>)}
+        </select>}
+        <select className="afield" value={status} onChange={(e) => setStatus(e.target.value as ProductStatus | 'all')} aria-label="Filter by status">
+          <option value="all">Any status</option>
+          {(Object.keys(STATUS) as ProductStatus[]).map((x) => <option key={x} value={x}>{STATUS[x].label}</option>)}
         </select>
         <span className="aspacer" />
         {selected.length > 0 && (
@@ -87,11 +106,11 @@ export default function Products() {
           <table className="atable">
             <thead>
               <tr>
-                <th style={{ width: 34 }}>
+                {mayEdit && <th style={{ width: 34 }}>
                   <label className="hit">
                     <input type="checkbox" checked={allChecked} onChange={toggleAll} aria-label="Select all" />
                   </label>
-                </th>
+                </th>}
                 <th>Product</th>
                 <th>Category</th>
                 <th>Dress code</th>
@@ -104,7 +123,7 @@ export default function Products() {
             <tbody>
               {rows.map((s) => (
                 <tr key={s.product.id}>
-                  <td data-label="" className="cell-select">
+                  {mayEdit && <td data-label="" className="cell-select">
                     <label className="hit">
                       <input
                         type="checkbox" checked={selected.includes(s.product.id)}
@@ -112,13 +131,13 @@ export default function Products() {
                         aria-label={`Select ${s.product.name}`}
                       />
                     </label>
-                  </td>
+                  </td>}
                   <td data-label="">
                     <div className="cell-product">
-                      <img src={s.product.image} alt="" />
+                      {s.product.image ? <img src={s.product.image} alt="" /> : <span className="noimg" />}
                       <div>
-                        <strong>{s.product.name}</strong>
-                        <span>{s.product.brand} · {s.product.colorName}</span>
+                        <strong>{s.added && mayEdit ? <Link className="alink" to={`/admin/products/${s.product.id}`}>{s.product.name}</Link> : s.product.name}</strong>
+                        <span>{s.product.brand}{s.product.colorName && ` · ${s.product.colorName}`}</span>
                       </div>
                     </div>
                   </td>
@@ -135,16 +154,16 @@ export default function Products() {
                   <td className="num" data-label="Sold 30d">{s.sold30d}</td>
                   <td className="num" data-label="Price">{money(s.product.price)}</td>
                   <td data-label="Status">
-                    <span className={`pill ${s.stock === 0 ? 'draft' : 'live'}`}>
-                      {s.stock === 0 ? 'Sold out' : 'Live'}
-                    </span>
+                    {s.added
+                      ? <span className={`pill ${STATUS[s.added].pill}`}>{STATUS[s.added].label}</span>
+                      : <span className={`pill ${s.stock === 0 ? 'draft' : 'live'}`}>{s.stock === 0 ? 'Sold out' : 'Live'}</span>}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        {!rows.length && <p className="aempty">No products match those filters.</p>}
+        {!rows.length && <p className="aempty">{stock.length ? 'No products match those filters.' : 'No products yet.'}</p>}
       </section>
     </>
   )

@@ -55,7 +55,12 @@ const PAGES = [
   ['signin', '/signin'],
   ['admin', '/admin'],
   ['admin-products', '/admin/products'],
+  ['admin-product-new', '/admin/products/new'],
   ['admin-orders', '/admin/orders'],
+  ['admin-companies', '/admin/companies'],
+  ['admin-company', '/admin/companies/verre'],
+  ['admin-staff', '/admin/staff'],
+  ['admin-roles', '/admin/roles'],
 ]
 
 const only = process.argv.find((a) => a.startsWith('--widths='))?.split('=')[1].split(',').map(Number)

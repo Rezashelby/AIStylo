@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { topQueries } from '../data'
-import { catalog } from '@/data/catalog'
+import { catalog as everything } from '@/data/catalog'
+import { useAccess } from '../team'
 import type { Occasion, Slot } from '@/types'
 
 /**
@@ -15,18 +16,20 @@ const OCCASIONS: Occasion[] = ['work', 'evening', 'weekend', 'travel', 'formal',
 const SLOTS: Slot[] = ['top', 'bottom', 'dress', 'outerwear', 'shoes', 'bag', 'accessory']
 
 export default function Insights() {
+  const { sees, me } = useAccess()
+  const catalog = useMemo(() => everything.filter(sees), [sees])
   const gaps = topQueries.filter((q) => q.avgMatch < 60).sort((a, b) => b.count - a.count)
 
   const coverage = useMemo(
     () => OCCASIONS.map((o) => ({ occasion: o, count: catalog.filter((p) => p.occasions.includes(o)).length })),
-    [],
+    [catalog],
   )
   const slotCoverage = useMemo(
     () => SLOTS.map((s) => ({ slot: s, count: catalog.filter((p) => p.slot === s).length })),
-    [],
+    [catalog],
   )
-  const maxOcc = Math.max(...coverage.map((c) => c.count))
-  const maxSlot = Math.max(...slotCoverage.map((c) => c.count))
+  const maxOcc = Math.max(1, ...coverage.map((c) => c.count))
+  const maxSlot = Math.max(1, ...slotCoverage.map((c) => c.count))
 
   const totalQueries = topQueries.reduce((a, q) => a + q.count, 0)
   const weighted = topQueries.reduce((a, q) => a + q.avgMatch * q.count, 0) / totalQueries
@@ -36,7 +39,9 @@ export default function Insights() {
       <header className="apage-head">
         <div>
           <h1 className="apage-title">Stylist insights</h1>
-          <p className="apage-sub">What shoppers asked for, and how well the catalogue answered</p>
+          <p className="apage-sub">{me.companyId === null
+            ? 'What shoppers asked for, and how well the catalogue answered'
+            : 'Requests come from the whole shop; coverage counts your products only'}</p>
         </div>
         <button className="abtn ghost">Export report</button>
       </header>

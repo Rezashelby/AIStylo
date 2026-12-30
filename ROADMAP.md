@@ -43,7 +43,10 @@ order_items   id, order_id, variant_id, qty, unit_price
 outfits       id, title, rationale, occasion, curated_by, score
 outfit_items  outfit_id, product_id, slot
 style_sessions id, customer_id, query, parsed_intent jsonb, created_at
-admin_users   id, email, role (owner|manager|staff)
+companies     id, name, status
+admin_users   id, email, name
+memberships   user_id, company_id (null = AIStylo team), role, status, all_brands
+member_brands membership_id, brand_id
 ```
 
 Index `embedding` with HNSW; index `slot`, `occasions`, `status` for the shop
@@ -124,7 +127,7 @@ MySQL's ~20-30% edge on simple SELECTs does not offset lacking pgvector.
 
 ## Phase 3 — Admin UI
 
-A separate authenticated area at `/admin`, role-gated (owner / manager / staff).
+A separate authenticated area at `/admin`, role-gated (roles in `src/admin/access.ts`).
 
 - **Dashboard** — revenue, orders, conversion, top products, low stock.
 - **Products** — table with search/filter/bulk actions; create & edit with image

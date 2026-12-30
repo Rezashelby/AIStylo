@@ -68,6 +68,25 @@ export const orders: AdminOrder[] = (() => {
   }).sort((a, b) => +new Date(b.placedAt) - +new Date(a.placedAt))
 })()
 
+/**
+ * Orders as someone limited to certain products may see them: only their own
+ * lines, totalled without anyone else's.
+ */
+export const ordersFor = (sees: (p: Product) => boolean): AdminOrder[] =>
+  orders.flatMap((o) => {
+    const items = o.items.filter((it) => sees(it.product))
+    if (!items.length) return []
+    if (items.length === o.items.length) return [o]
+    return [{ ...o, items, total: items.reduce((a, it) => a + it.product.price * it.qty, 0) }]
+  })
+
+/** Revenue per day, as the share of it those products sold. */
+export function revenueFor(sees: (p: Product) => boolean) {
+  const sold = (rows: StockRow[]) => rows.reduce((a, s) => a + s.sold30d * s.product.price, 0)
+  const share = sold(stock.filter((s) => sees(s.product))) / sold(stock)
+  return revenueSeries.map((d) => ({ ...d, value: Math.round(d.value * share) }))
+}
+
 /** Queries shoppers actually sent, with how well the catalogue answered them. */
 export interface QueryRow { query: string; count: number; avgMatch: number; ctr: number }
 

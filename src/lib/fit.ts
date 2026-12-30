@@ -27,24 +27,24 @@ export interface PartCheck {
   off: number
 }
 
-export interface SizeFit {
-  size: SizeLabel
+export interface SizeFit<S extends string = SizeLabel> {
+  size: S
   fits: boolean
   checks: PartCheck[]
 }
 
-export interface FitResult {
-  sizes: SizeFit[]
+export interface FitResult<S extends string = SizeLabel> {
+  sizes: SizeFit<S>[]
   /** The size to buy, or null when none of them fit. */
-  best: SizeLabel | null
+  best: S | null
   /** The least wrong size; the same as `best` when there is one. */
-  closest: SizeLabel
+  closest: S
   /** Parts of the garment we could not compare, for want of a measurement. */
   unchecked: Part[]
 }
 
 /** Which profile field each part is compared with, and its believable range in cm. */
-const BODY: Record<Part, { field: 'chest' | 'waist' | 'hips' | 'arm' | 'inseam'; min: number; max: number }> = {
+export const BODY: Record<Part, { field: 'chest' | 'waist' | 'hips' | 'arm' | 'inseam'; min: number; max: number }> = {
   chest:  { field: 'chest',  min: 60, max: 180 },
   waist:  { field: 'waist',  min: 45, max: 180 },
   hips:   { field: 'hips',   min: 60, max: 190 },
@@ -118,7 +118,7 @@ function checkLength(part: Part, garment: number, body: number, spec: GarmentSpe
 export const isLength = (p: Part) => p === 'sleeve' || p === 'inseam'
 
 /** How wrong a size is overall. Width matters more: length can often be altered. */
-const penalty = (s: SizeFit) =>
+const penalty = (s: SizeFit<string>) =>
   s.checks.reduce((a, c) => a + Math.abs(c.off) * (isLength(c.part) ? 0.5 : 1) + (c.tone === 'bad' ? 100 : 0), 0)
 
 /**
@@ -129,20 +129,23 @@ const penalty = (s: SizeFit) =>
  */
 export function checkFit(profile: StyleProfile, p: Product): FitResult | null {
   const spec = garmentSpec(p.id)
-  if (!spec) return null
+  return spec ? fitSpec(profile, p.slot, spec, GARMENT_SIZES) : null
+}
 
+/** The same check for any measured garment, in whatever sizes its brand uses. */
+export function fitSpec<S extends string>(profile: StyleProfile, slot: Slot, spec: GarmentSpec, names: S[]): FitResult<S> | null {
   const parts = Object.keys(spec.parts) as Part[]
   const known = parts.filter((x) => bodyCm(profile, x) !== null)
-  const decisive: Part[] = p.slot === 'bottom' ? ['waist', 'hips'] : ['chest']
+  const decisive: Part[] = slot === 'bottom' ? ['waist', 'hips'] : ['chest']
   if (!known.some((x) => decisive.includes(x))) return null
 
-  const sizes = GARMENT_SIZES.map((size, i): SizeFit => {
+  const sizes = names.map((size, i): SizeFit<S> => {
     const checks = known.map((x) => {
       const garment = spec.parts[x]!.cm[i]
       const body = bodyCm(profile, x)!
       return isLength(x)
         ? checkLength(x, garment, body, spec, profile.units)
-        : checkWidth(x, garment, body, spec, p.slot, profile)
+        : checkWidth(x, garment, body, spec, slot, profile)
     })
     return { size, checks, fits: checks.every((c) => c.tone !== 'bad') }
   })

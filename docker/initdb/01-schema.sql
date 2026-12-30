@@ -8,10 +8,22 @@ CREATE EXTENSION IF NOT EXISTS citext;      -- case-insensitive emails
 
 -- ── Catalogue ────────────────────────────────────────────────────────────
 
+CREATE TYPE company_status AS ENUM ('active','paused');
+
+-- A business that sells here. It owns one or more brands.
+CREATE TABLE companies (
+  id         uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name       citext NOT NULL UNIQUE,
+  status     company_status NOT NULL DEFAULT 'active',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE TABLE brands (
-  id    uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
-  name  text NOT NULL UNIQUE,
-  slug  text NOT NULL UNIQUE
+  id         uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  company_id uuid NOT NULL REFERENCES companies(id) ON DELETE RESTRICT,
+  name       citext NOT NULL UNIQUE,
+  slug       text NOT NULL UNIQUE,
+  UNIQUE (id, company_id)                   -- lets member_brands check the company
 );
 
 CREATE TYPE garment_slot AS ENUM
@@ -142,16 +154,59 @@ CREATE INDEX style_sessions_score_idx   ON style_sessions (top_score)
 
 -- ── Admin ────────────────────────────────────────────────────────────────
 
-CREATE TYPE admin_role AS ENUM ('owner','manager','staff');
+-- What each role may do is defined in src/admin/access.ts.
 
+CREATE TYPE admin_role AS ENUM (
+  'global_admin','platform_manager','platform_support',          -- AIStylo team
+  'owner','admin','catalogue','orders','finance','viewer');      -- a company
+CREATE TYPE member_status AS ENUM ('invited','active','paused');
+
+-- A person. Sign-in is passwordless, so there is no password to keep.
 CREATE TABLE admin_users (
-  id            uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
-  email         citext NOT NULL UNIQUE,
-  name          text NOT NULL,
-  role          admin_role NOT NULL DEFAULT 'staff',
-  password_hash text NOT NULL,
-  created_at    timestamptz NOT NULL DEFAULT now()
+  id         uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  email      citext NOT NULL UNIQUE,
+  name       text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Their role in one company, or in the AIStylo team when company_id is null.
+-- The same person can work for several companies, with a role in each.
+CREATE TABLE memberships (
+  id         uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id    uuid NOT NULL REFERENCES admin_users(id) ON DELETE CASCADE,
+  company_id uuid REFERENCES companies(id) ON DELETE CASCADE,
+  role       admin_role NOT NULL,
+  status     member_status NOT NULL DEFAULT 'invited',
+  -- When false, only the brands in member_brands; none listed means none.
+  all_brands boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE NULLS NOT DISTINCT (user_id, company_id),
+  UNIQUE (id, company_id),
+  CHECK ((company_id IS NULL) = (role IN ('global_admin','platform_manager','platform_support'))),
+  CHECK (all_brands OR role IN ('catalogue','orders','finance','viewer'))
+);
+CREATE INDEX memberships_company_idx ON memberships (company_id);
+
+-- Both keys carry the company, so nobody can be given another company's brand.
+CREATE TABLE member_brands (
+  membership_id uuid NOT NULL,
+  company_id    uuid NOT NULL,
+  brand_id      uuid NOT NULL,
+  PRIMARY KEY (membership_id, brand_id),
+  FOREIGN KEY (membership_id, company_id) REFERENCES memberships (id, company_id) ON DELETE CASCADE,
+  FOREIGN KEY (brand_id, company_id)      REFERENCES brands (id, company_id)      ON DELETE CASCADE
+);
+
+-- Who changed what. Kept when the person is removed.
+CREATE TABLE admin_log (
+  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  company_id uuid REFERENCES companies(id) ON DELETE SET NULL,
+  user_id    uuid REFERENCES admin_users(id) ON DELETE SET NULL,
+  user_name  text NOT NULL,
+  change     text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX admin_log_company_idx ON admin_log (company_id, created_at DESC);
 
 -- ── Housekeeping ─────────────────────────────────────────────────────────
 

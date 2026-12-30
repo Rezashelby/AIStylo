@@ -44,6 +44,16 @@ const BLOCK: Record<Part, { m: number; steps: number[] }> = {
   inseam: { m: 78,  steps: [-1, -1, 0, 0, 1, 1] },
 }
 
+/** Bodies to try a garment on: one per size, plus short and long proportions. */
+export const SAMPLE_BODIES: { name: string; cm: Record<Part, number> }[] = [
+  ...GARMENT_SIZES.map((size, i) => ({
+    name: `Usually ${size}`,
+    cm: Object.fromEntries((Object.keys(BLOCK) as Part[]).map((p) => [p, BLOCK[p].m + BLOCK[p].steps[i]])) as Record<Part, number>,
+  })),
+  { name: 'Usually S, petite', cm: { chest: 89, waist: 71, hips: 95, sleeve: 54, inseam: 70 } },
+  { name: 'Usually M, tall', cm: { chest: 95, waist: 77, hips: 101, sleeve: 66, inseam: 86 } },
+]
+
 /** `off` is how far the finished piece strays from its design: -3 runs small. */
 const part = (p: Part, room: number, off = 0): PartSpec => ({
   room,
