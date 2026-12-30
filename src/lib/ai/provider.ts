@@ -71,24 +71,20 @@ export class LocalStylistProvider implements StylistProvider {
 /**
  * Talks to an HTTP endpoint that returns `StylistResponse`-shaped JSON.
  *
- * Intended for a Bedrock/Claude-backed service: the server does entity
- * extraction and outfit reasoning, then returns resolved product ids that this
- * client hydrates against the catalogue. Not active until `VITE_STYLIST_API`
- * is set.
+ * The server calls the models and holds their keys (see `.env.example`). No
+ * key belongs here: everything in this app is readable by visitors. Not active
+ * until `VITE_STYLIST_API` is set.
  */
 export class RemoteStylistProvider implements StylistProvider {
   readonly name = 'remote-api'
-  constructor(private endpoint: string, private apiKey?: string) {}
+  constructor(private endpoint: string) {}
 
   get ready() { return Boolean(this.endpoint) }
 
   async style({ query, history, count = 4, profile, weather, signal }: StylistRequest): Promise<StylistResponse> {
     const res = await fetch(this.endpoint, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(this.apiKey ? { 'x-api-key': this.apiKey } : {}),
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ query, history, count, profile, weather }),
       signal,
     })
@@ -100,8 +96,7 @@ export class RemoteStylistProvider implements StylistProvider {
 // ── Active provider ───────────────────────────────────────────────────────
 
 const endpoint = import.meta.env.VITE_STYLIST_API as string | undefined
-const apiKey = import.meta.env.VITE_STYLIST_API_KEY as string | undefined
 
 export const stylist: StylistProvider = endpoint
-  ? new RemoteStylistProvider(endpoint, apiKey)
+  ? new RemoteStylistProvider(endpoint)
   : new LocalStylistProvider()

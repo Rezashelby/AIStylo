@@ -14,6 +14,10 @@ export const GARMENT_SIZES: SizeLabel[] = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
 
 export type Part = 'chest' | 'waist' | 'hips' | 'sleeve' | 'inseam'
 
+/** A straight measuring line on the picture, x1 y1 x2 y2, in a 400 × 500 box. */
+export type Mark = [number, number, number, number]
+export type Marks = Partial<Record<Part, Mark>>
+
 export interface PartSpec {
   /** Measurement of the garment itself at each size. */
   cm: number[]

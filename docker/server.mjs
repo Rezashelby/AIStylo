@@ -41,6 +41,8 @@ const COMPRESSIBLE = new Set([
   '.html', '.js', '.mjs', '.css', '.json', '.svg', '.txt', '.map',
 ])
 
+const PAGE_QUERY = ['q', 'slot', 'occasion', 'brand', 'fits', 'tab', 'items']
+
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
@@ -163,9 +165,17 @@ const server = createServer(async (req, res) => {
     // An exact file match (favicon, robots.txt, …).
     if (pathname !== '/' && (await serveFile(req, res, filePath, { immutable: false }))) return
 
+    // Pages built ahead of time (scripts/prerender.mjs), unless the address
+    // asks for a variation such as a search: those start from the shell.
+    // Keep PAGE_QUERY the same as in src/lib/prebuilt.ts.
+    if (!PAGE_QUERY.some((k) => url.searchParams.has(k))) {
+      const page = pathname === '/' ? join(ROOT, 'index.html') : `${filePath}.html`
+      if (await serveFile(req, res, page, { immutable: false })) return
+    }
+
     // Anything else is a client-side route: hand back the app shell. React
     // Router decides whether it is a real page or renders the 404 view.
-    const shell = join(ROOT, 'index.html')
+    const shell = join(ROOT, 'shell.html')
     if (await serveFile(req, res, shell, { immutable: false })) return
 
     res.writeHead(404, SECURITY_HEADERS)

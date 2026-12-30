@@ -40,7 +40,7 @@
   position: relative;
   min-width: 56px; min-height: 48px; padding: 10px 14px;
   border: 1px solid var(--line-2); border-radius: var(--r); background: var(--white);
-  font-size: 0.8125rem; transition: all .26s var(--ease);
+  font-size: 0.8125rem; transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
 }
 .size:hover { border-color: var(--ink-3); }
 .size.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }

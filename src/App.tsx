@@ -21,6 +21,19 @@ const Checkout = lazy(() => import('@/pages/Checkout'))
 const OrderDetail = lazy(() => import('@/pages/OrderDetail'))
 const Admin    = lazy(() => import('@/admin/Admin'))
 
+/** Once the page has settled, fetch the ones people go to next (a few KB each). */
+function usePagesReady() {
+  useEffect(() => {
+    const t = setTimeout(() => {
+      // A failed fetch is simply tried again when the page is opened.
+      for (const get of [() => import('@/pages/Shop'), () => import('@/pages/Stylist'), () => import('@/pages/Product'), () => import('@/pages/Lookbook')]) {
+        get().catch(() => {})
+      }
+    }, 3000)
+    return () => clearTimeout(t)
+  }, [])
+}
+
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
   const lastPath = useRef(pathname)
@@ -52,6 +65,7 @@ function Loading() {
 }
 
 export default function App() {
+  usePagesReady()
   const { pathname } = useLocation()
   const isAdmin = pathname.startsWith('/admin')
   // Sign-in is a focused task: no footer competing with the form.

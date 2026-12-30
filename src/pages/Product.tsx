@@ -201,7 +201,7 @@ export default function Product() {
             </div>
             <span className="look-total">
               <span className="muted">Complete look</span>
-              <strong className="price">${lookTotal.toLocaleString()}</strong>
+              <strong className="price">${lookTotal.toLocaleString('en-US')}</strong>
             </span>
           </header>
           <div className="pdp-look">

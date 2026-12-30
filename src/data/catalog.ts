@@ -1,5 +1,7 @@
 import type { Product } from '@/types'
-import { garmentImage } from './imagery'
+import type { Marks } from './garments'
+// Written by `npm run draw`, with the pictures in `public/garments`.
+import marks from './garment-marks.json'
 
 type Seed = Omit<Product, 'image' | 'id'> & { id?: string }
 
@@ -138,15 +140,8 @@ const seeds: Seed[] = [
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 export const catalog: Product[] = seeds.map((s) => {
-  // Drawn the first time it is shown: no page needs all of them at once.
-  let drawing: ReturnType<typeof garmentImage> | undefined
-  const draw = () => (drawing ??= garmentImage(s.name, s.color))
-  return {
-    ...s,
-    id: s.id ?? slug(`${s.brand}-${s.name}`),
-    get image() { return draw().image },
-    get marks() { return draw().marks },
-  }
+  const id = s.id ?? slug(`${s.brand}-${s.name}`)
+  return { ...s, id, image: `/garments/${id}.svg`, marks: (marks as unknown as Record<string, Marks>)[id] }
 })
 
 export const byId = (id: string) => catalog.find((p) => p.id === id)

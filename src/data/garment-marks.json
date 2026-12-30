@@ -1,0 +1,20 @@
+{
+  "maison-verre-silk-charmeuse-blouse": {"chest":[115,178,285,178],"sleeve":[282,92,332,384]},
+  "atelier-nord-fine-gauge-merino-crew": {"chest":[115,178,285,178],"sleeve":[282,92,326,392]},
+  "studio-lin-poplin-oversized-shirt": {"chest":[97,200,303,200],"sleeve":[300,100,339,382]},
+  "maison-verre-ribbed-cashmere-tank": {"chest":[119,184,281,184]},
+  "c-te-atelier-striped-breton-tee": {"chest":[115,178,285,178],"sleeve":[282,92,326,392]},
+  "atelier-nord-draped-jersey-turtleneck": {"chest":[119,178,281,178],"sleeve":[282,92,326,392]},
+  "atelier-nord-wide-leg-wool-trouser": {"waist":[142,54,258,54],"hips":[117,140,283,140],"inseam":[206,186,219,462]},
+  "c-te-atelier-straight-selvedge-denim": {"waist":[140,54,260,54],"hips":[121,138,279,138],"inseam":[206,190,225,460]},
+  "maison-verre-pleated-midi-skirt": {"waist":[144,71,256,71],"hips":[120,160,280,160]},
+  "studio-lin-tailored-cigarette-pant": {"waist":[144,68,256,68],"hips":[127,148,273,148],"inseam":[206,196,219,430]},
+  "c-te-atelier-linen-drawstring-trouser": {"waist":[140,64,260,64],"hips":[115,144,285,144],"inseam":[206,196,221,452]},
+  "maison-verre-bias-cut-slip-dress": {"chest":[136,146,264,146],"hips":[120,292,280,292]},
+  "studio-lin-poplin-shirt-dress": {"chest":[133,128,267,128],"hips":[122,284,278,284],"sleeve":[266,54,307,262]},
+  "atelier-nord-knitted-column-dress": {"chest":[141,118,259,118],"waist":[148,200,252,200],"hips":[139,288,261,288],"sleeve":[260,46,294,278]},
+  "atelier-nord-double-breasted-wool-coat": {"chest":[113,146,287,146],"sleeve":[282,60,327,330]},
+  "studio-lin-relaxed-trench": {"chest":[105,146,295,146],"sleeve":[290,60,335,330]},
+  "c-te-atelier-cropped-leather-jacket": {"chest":[113,196,287,196],"sleeve":[284,112,331,392]},
+  "maison-verre-boiled-wool-cardigan": {"chest":[99,192,301,192],"sleeve":[294,88,340,374]}
+}

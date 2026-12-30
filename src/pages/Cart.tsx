@@ -74,7 +74,7 @@ export default function Cart() {
                   <button className="link-btn" onClick={() => remove(key)}>Remove</button>
                 </div>
               </div>
-              <p className="line-price price">${(p.price * qty).toLocaleString()}</p>
+              <p className="line-price price">${(p.price * qty).toLocaleString('en-US')}</p>
             </li>
             )
           })}
@@ -91,9 +91,9 @@ export default function Cart() {
           )}
 
           <dl className="summary-rows">
-            <div><dt>Subtotal</dt><dd className="price">${subtotal.toLocaleString()}</dd></div>
+            <div><dt>Subtotal</dt><dd className="price">${subtotal.toLocaleString('en-US')}</dd></div>
             <div><dt>Shipping</dt><dd className="price">{shipping ? `$${shipping}` : 'Complimentary'}</dd></div>
-            <div className="summary-total"><dt>Total</dt><dd className="price">${total.toLocaleString()}</dd></div>
+            <div className="summary-total"><dt>Total</dt><dd className="price">${total.toLocaleString('en-US')}</dd></div>
           </dl>
 
           {unsized > 0 && (

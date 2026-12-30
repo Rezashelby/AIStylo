@@ -158,10 +158,11 @@ against that interface, so no component changes when the backend arrives.
 
 ```bash
 VITE_STYLIST_API=https://your-api.example.com/style
-VITE_STYLIST_API_KEY=...
 ```
 
-Set those and `RemoteStylistProvider` takes over. Unset, the local engine runs
+Set that and `RemoteStylistProvider` takes over. Model keys belong on the server,
+never in a `VITE_` setting: those are public. `.env.example` lists the server's
+settings for each planned model. Unset, the local engine runs
 in the browser with no keys and no network. Your endpoint returns:
 
 ```jsonc
@@ -185,11 +186,16 @@ src/
   pages/        Home, Shop, Stylist, Product, Cart, Lookbook, Profile
   admin/        Admin shell + Dashboard, Products, Orders, Insights
   lib/          intent.ts, stylist.ts, sizing.ts, profileGaps.ts, ai/provider.ts
-  data/         catalog.ts, imagery.ts
+  data/         catalog.ts, garments.ts, garment-marks.json (generated)
   store/        Zustand: cart, saved items, chat
   types/        domain model
 docker/         server.mjs (static server), nginx.conf, initdb/01-schema.sql
 ```
 
-Product imagery is generated as inline SVG (`src/data/imagery.ts`) — the shop
-renders identically offline, with no CDN or image licensing.
+Product pictures are drawings (`scripts/garments/drawings.ts`), saved by
+`npm run draw` to `public/garments/<product id>.svg`. No CDN or image licensing.
+
+`npm run build` also saves Home, Shop, Stylist, Lookbook and every product page
+as finished HTML (`scripts/prerender.mjs`), so they show before scripts run.
+Pages that differ per person start from `dist/shell.html`; a host other than
+`docker/server.mjs` should serve that file for unknown addresses.

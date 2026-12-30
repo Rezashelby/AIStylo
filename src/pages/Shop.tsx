@@ -58,6 +58,10 @@ export default function Shop() {
     return () => window.removeEventListener('keydown', onKey)
   }, [showFilters])
 
+  // The tapped tab lights up at once; the address and grid catch up.
+  const [tab, setTab] = useState(slot)
+  useEffect(() => setTab(slot), [slot])
+
   const set = (k: string, v: string) => {
     const next = new URLSearchParams(params)
     if (v === 'all') next.delete(k)
@@ -108,8 +112,8 @@ export default function Shop() {
         {SLOTS.map((s) => (
           <button
             key={s.v}
-            className={`slot-tab ${slot === s.v ? 'active' : ''}`}
-            onClick={() => set('slot', s.v)}
+            className={`slot-tab ${tab === s.v ? 'active' : ''}`}
+            onClick={() => { setTab(s.v); set('slot', s.v) }}
           >
             {s.label}
           </button>
@@ -186,7 +190,7 @@ export default function Shop() {
 
       {grid.length ? (
         <div className="shop-grid">
-          {grid.map((p) => <ProductCard key={p.id} p={p} />)}
+          {grid.map((p, i) => <ProductCard key={p.id} p={p} eager={i < 4} />)}
         </div>
       ) : (
         <div className="empty">

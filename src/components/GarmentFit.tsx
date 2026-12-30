@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Mark, Marks } from '@/data/imagery'
-import type { Part } from '@/data/garments'
+import type { Mark, Marks, Part } from '@/data/garments'
 import { garmentShape, isLength, measured, type PartCheck, type Shape } from '@/lib/fit'
 import type { Product, StyleProfile } from '@/types'
 import './garment-fit.css'
@@ -171,7 +170,7 @@ export default function GarmentFit({ p, size, profile, checks = [] }: {
       {resizable && <canvas ref={canvas} width={W * RES} height={H * RES} aria-hidden />}
       {marks && !!labels.length && (
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden>
-          {you && <g className="you"><path d={you} /></g>}
+          {you && <g className="you"><path className="edge" d={you} /><path d={you} /></g>}
           {labels.map((c) => {
             const m = marks[c.part]
             if (!m) return null
@@ -186,9 +185,11 @@ export default function GarmentFit({ p, size, profile, checks = [] }: {
             // End ticks at right angles to the line, like a tape held at both ends.
             const len = Math.hypot(x2 - x1, y2 - y1)
             const [nx, ny] = [(-(y2 - y1) / len) * 7, ((x2 - x1) / len) * 7]
+            const line = `M${x1} ${y1}L${x2} ${y2}M${x1 - nx} ${y1 - ny}L${x1 + nx} ${y1 + ny}M${x2 - nx} ${y2 - ny}L${x2 + nx} ${y2 + ny}`
             return (
               <g key={c.part} className={c.tone}>
-                <path d={`M${x1} ${y1}L${x2} ${y2}M${x1 - nx} ${y1 - ny}L${x1 + nx} ${y1 + ny}M${x2 - nx} ${y2 - ny}L${x2 + nx} ${y2 + ny}`} />
+                <path className="edge" d={line} />
+                <path d={line} />
                 <rect x={lx - w / 2} y={ly - 13} width={w} height="26" rx="13" />
                 <text x={lx} y={ly + 4.7}>{text}</text>
               </g>

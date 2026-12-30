@@ -16,7 +16,9 @@ const PLACES: Record<string, Partial<Record<Slot, Place>>> = {
  * A whole outfit laid out together, the way a stylist lays it on a table:
  * relative sizes and positions kept, so you judge the look and not its parts.
  */
-export default function LookBoard({ items, label }: { items: Product[]; label?: string }) {
+export default function LookBoard({ items, label, lazy }: {
+  items: Product[]; label?: string; /** Further down the page: load when near. */ lazy?: boolean
+}) {
   const has = (s: Slot) => items.some((p) => p.slot === s)
   const plan = PLACES[`${has('dress') ? 'dress' : 'separates'}${has('outerwear') ? 'Coat' : ''}`]
   return (
@@ -32,7 +34,7 @@ export default function LookBoard({ items, label }: { items: Product[]; label?: 
             key={p.id} to={`/product/${p.id}`} className="board-piece" title={`${p.name}, $${p.price}`}
             style={{ left: `${place[0] + inset}%`, top: `${place[1] + inset}%`, width: `${place[2] * small}%`, '--i': i } as React.CSSProperties}
           >
-            <img src={p.image} alt={p.name} />
+            <img src={p.image} alt={p.name} loading={lazy ? 'lazy' : 'eager'} />
           </Link>
         )
       })}

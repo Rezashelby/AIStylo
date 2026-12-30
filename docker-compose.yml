@@ -20,7 +20,6 @@ services:
       target: runtime
       args:
         VITE_STYLIST_API: ${VITE_STYLIST_API:-}
-        VITE_STYLIST_API_KEY: ${VITE_STYLIST_API_KEY:-}
     image: aistylo/app:latest
     environment:
       PORT: 3000

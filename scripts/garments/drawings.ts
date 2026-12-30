@@ -1,6 +1,9 @@
 /**
- * Garment drawings, generated as inline SVG rather than fetched, so the
- * catalogue renders offline and nothing depends on a CDN.
+ * The garment drawings, which stand in for photographs.
+ *
+ * `npm run draw` saves each one to `public/garments/<product id>.svg` and its
+ * measuring lines to `src/data/garment-marks.json`. The shop only ever loads
+ * those files, so a real photo can replace a drawing without touching the app.
  *
  * Every product has its own drawing on a clear background: cards supply the
  * plate behind it, and looks lay several pieces out together. `marks` says
@@ -9,11 +12,8 @@
  * Coordinates: a 400 × 500 box. Symmetric shapes are written as their right
  * half, with x as the distance from the centre line.
  */
-import type { Part } from './garments'
+import type { Mark, Marks } from '../../src/data/garments'
 
-/** A straight measuring line, x1 y1 x2 y2. */
-export type Mark = [number, number, number, number]
-export type Marks = Partial<Record<Part, Mark>>
 
 interface Drawing { body: string; marks?: Marks }
 interface Ink { base: string; seam: string; dark: string; light: string }
@@ -519,8 +519,8 @@ const DRAW: Record<string, [draw: (i: Ink) => Drawing, cloth?: Exclude<Cloth, 'p
   'Cashmere Scarf': [scarf, 'boucle'], 'Gold Signet Ring': [ring], 'Leather Belt': [belt], 'Oversized Sunglasses': [sunglasses],
 }
 
-/** A product's picture as a data URI, and where to measure it. */
-export function garmentImage(name: string, color: string): { image: string; marks?: Marks } {
+/** A product's picture, and where to measure it. */
+export function drawGarment(name: string, color: string): { svg: string; marks?: Marks } {
   const entry = DRAW[name]
   if (!entry) throw new Error(`No drawing for "${name}"`)
   const [draw, cloth] = entry
@@ -533,5 +533,5 @@ export function garmentImage(name: string, color: string): { image: string; mark
     <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
     <filter id="ground" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#10151c" flood-opacity=".2"/></filter>
     ${cloth ? PATTERNS[cloth](ink) : ''}</defs><g filter="url(#ground)">${body}</g></svg>`
-  return { image: `data:image/svg+xml,${encodeURIComponent(svg.replace(/\s*\n\s*/g, ''))}`, marks }
+  return { svg: svg.replace(/\s*\n\s*/g, ''), marks }
 }

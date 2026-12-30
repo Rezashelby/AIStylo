@@ -1,4 +1,4 @@
-import type { Marks } from '@/data/imagery'
+import type { Marks } from '@/data/garments'
 
 /** Garment slot. Drives outfit assembly: one item per slot, except LAYER. */
 export type Slot = 'top' | 'bottom' | 'dress' | 'outerwear' | 'shoes' | 'bag' | 'accessory'

@@ -275,7 +275,9 @@ async function switchScope(next: string) {
 export const useAuth = create<AuthState>()(
   persist(
     (set) => ({
-      user: readSession(),
+      // The saved session replaces this at once. Pages built ahead of time are
+      // built signed out, so the starting point has to be signed out too.
+      user: null,
       signIn: async (user) => {
         await switchScope(user.id)
         set({ user })

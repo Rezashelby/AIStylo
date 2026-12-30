@@ -95,7 +95,7 @@ export default function Home() {
               </div>
               <LookBoard key={laid} items={look.items} label={`Outfit for: ${ex.brief}`} />
               <Link to={`/stylist?q=${encodeURIComponent(ex.brief)}`} className="hero-more">
-                <span>{look.items.length} pieces, ${look.items.reduce((a, p) => a + p.price, 0).toLocaleString()}</span>
+                <span>{look.items.length} pieces, ${look.items.reduce((a, p) => a + p.price, 0).toLocaleString('en-US')}</span>
                 <strong>See more looks like this <Arrow /></strong>
               </Link>
             </div>

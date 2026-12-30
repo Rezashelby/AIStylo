@@ -23,10 +23,9 @@ COPY . .
 
 # Baked in at build time: Vite inlines VITE_* into the bundle, so these are
 # build args rather than runtime env.
+# Public by nature: never pass a key this way.
 ARG VITE_STYLIST_API
-ARG VITE_STYLIST_API_KEY
-ENV VITE_STYLIST_API=$VITE_STYLIST_API \
-    VITE_STYLIST_API_KEY=$VITE_STYLIST_API_KEY
+ENV VITE_STYLIST_API=$VITE_STYLIST_API
 
 RUN npm run build
 

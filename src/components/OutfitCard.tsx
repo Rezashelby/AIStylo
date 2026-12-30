@@ -14,6 +14,7 @@ const SLOT_LABEL: Record<string, string> = {
 
 interface Props {
   o: Outfit
+  /** Position in a list; pictures after the first load as they come near. */
   index?: number
   /**
    * Called after "not for me" feedback has been written to the profile, with
@@ -25,7 +26,7 @@ interface Props {
   readOnly?: boolean
 }
 
-export default function OutfitCard({ o, onFeedback, readOnly }: Props) {
+export default function OutfitCard({ o, index = 0, onFeedback, readOnly }: Props) {
   const add = useShop((s) => s.add)
   const toggleLook = useShop((s) => s.toggleLook)
   const [look, setLook] = useState(o)
@@ -85,13 +86,13 @@ export default function OutfitCard({ o, onFeedback, readOnly }: Props) {
 
   return (
     <article className="ocard">
-      <LookBoard items={look.items} label={look.title} />
+      <LookBoard items={look.items} label={look.title} lazy={index > 0} />
 
       <header className="ocard-head">
         <div>
           <h3 className="ocard-title">{look.title}</h3>
           <p className="ocard-total">
-            <span className="price">${total.toLocaleString()}</span> for {look.items.length} pieces{swapped && ', edited'}
+            <span className="price">${total.toLocaleString('en-US')}</span> for {look.items.length} pieces{swapped && ', edited'}
           </p>
         </div>
         <div className="ocard-tools">

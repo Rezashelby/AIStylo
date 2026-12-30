@@ -6,7 +6,7 @@ import { useProfile, useShop } from '@/store'
 import type { Product } from '@/types'
 import './product-card.css'
 
-function ProductCard({ p }: { p: Product }) {
+function ProductCard({ p, eager }: { p: Product; /** On screen from the start. */ eager?: boolean }) {
   const saved = useShop((s) => s.saved.includes(p.id))
   const toggleSave = useShop((s) => s.toggleSave)
   const add = useShop((s) => s.add)
@@ -18,7 +18,7 @@ function ProductCard({ p }: { p: Product }) {
     <article className={`pcard ${none ? 'none' : ''}`}>
       <div className="pcard-media">
         <Link to={`/product/${p.id}`} tabIndex={-1} aria-hidden>
-          <img src={p.image} alt="" loading="lazy" />
+          <img src={p.image} alt="" loading={eager ? 'eager' : 'lazy'} />
         </Link>
         <button
           className={`pcard-save ${saved ? 'on' : ''}`}

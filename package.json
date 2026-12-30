@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "draw": "node scripts/draw.mjs",
+    "build": "npm run draw && tsc -b && vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
     "screens": "node scripts/screens.mjs",

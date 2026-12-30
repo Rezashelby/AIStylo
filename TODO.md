@@ -98,12 +98,16 @@ sideways scroll or a hero below the fold, warns on small tap targets) and
   (= 1280 at 200% zoom), 1280, 1440, 1920, 2560, in Chrome: `npm run screens`.
 - [ ] **Real devices** — Safari on iPhone, Chrome on Android, Firefox and
   Safari on desktop. The script runs Chrome only.
-- [ ] **Core Web Vitals on mobile** — failing again on `npm run vitals`,
-  before and after the redesign. Readings swing a lot with other work on the
-  machine, so measure on an idle one. Done: font served from the site, garment
-  pictures drawn only when shown, home page shows its top first. What is left
-  is mostly React starting up on a slow processor; the next step is
-  pre-rendering pages at build time so words appear before scripts run.
+- [x] **Pages built ahead of time** — Home, Shop, Stylist, Lookbook and every
+  product page are saved as finished HTML by `npm run build`
+  (`scripts/prerender.mjs`); garment pictures are files, not drawn on the phone.
+  Rebuild at least once a season: looks follow it, and pages from an older
+  season load the slower way until then.
+- [ ] **Core Web Vitals on mobile** (`npm run vitals`) — main content now shows
+  in about 1–2 s on all five pages (target 2.5 s). Home, Shop and Lookbook pass
+  everything. Still over the 0.2 s tap target: choosing a size (~0.25 s);
+  sending a stylist request is borderline. Confirm on a real phone before
+  spending more on it.
 - [x] **200% browser zoom** — covered by the 640px run, no sideways scroll.
 - [x] **Large default font size** — all text sizes are `rem`, so they follow
   the shopper's browser setting; `npm run screens -- --text=150` passes.
@@ -126,9 +130,10 @@ sideways scroll or a hero below the fold, warns on small tap targets) and
 - [x] **Per-page titles and descriptions** — S
   Personal pages, search results and shared looks are kept out of search
   engines (`src/lib/usePage.ts`).
-- [ ] **Link previews per page** — S, with pre-rendering (section 3)
-  WhatsApp and similar apps don't run scripts, so every link currently
-  previews with the same general title and no picture.
+- [x] **Link previews: title and description** — main pages and products have
+  their own. Shared looks still show the general one.
+- [ ] **Link previews: picture** — S, needs real photos (these apps don't
+  accept our drawings' format) and the final web address.
 - [ ] **Back-in-stock and price-drop alerts** — M · **Backend**
 
 ## 5. "How it works" — the engine, shown live
@@ -250,6 +255,35 @@ never another brand's. The store team keeps the full panel above all of it.
   downloadable (Stripe Connect when payments go live).
 - [ ] **Brand page:** logo, story, imagery for a public `/brands/:slug` page
   on the storefront.
+
+### Measurements and photo rules — L (form and checks need no backend; saving does)
+
+The fit check calculates from the numbers a brand types in, never from its
+photos. Without good numbers a product can still be sold, but shows no fit
+advice.
+
+- [ ] **Measurement form per product:** one number per size for each part that
+  piece needs (`src/data/garments.ts`): tops, dresses and outerwear at least
+  chest, plus sleeve if it has one; bottoms waist and hips, plus inseam for
+  trousers. Also stretch, whether a tailor can shorten it, and a drawstring.
+- [ ] **One way to measure:** garment laid flat, a picture for each part. The
+  form says "armpit to armpit, laid flat" and doubles it itself, so nobody
+  mixes flat width with full circumference. Accept cm or inches.
+- [ ] **Intended room:** ask which body each size is made for and work out the
+  room from that; brands rarely know it as a number.
+- [ ] **Brands' own size names:** 36/38/40, 8/10/12, one size. Today every
+  piece must be XS–XXL.
+- [ ] **Checks before publishing:** missing sizes, a size smaller than the one
+  below it, numbers outside a believable range, likely flat widths or inches.
+  Each message says what to fix.
+- [ ] **Preview:** the brand sees which size sample shoppers would be told to
+  buy, and corrects anything that looks wrong before publishing.
+- [ ] **Photo rules, checked on upload:** main photo is the front of the whole
+  garment, straight on, plain background, minimum size; extra angles and
+  on-model photos welcome.
+- [ ] **Measuring lines on the photo:** the brand drags the chest, waist, hip
+  and length lines into place on the main photo. Optional: without them the
+  fit advice shows as text only.
 
 ### What the platform team gets on top — M · **Backend**
 - [ ] **Brands list:** onboard, pause or remove a brand; set its commission.
@@ -459,8 +493,12 @@ speed.** No separate vector database and no MongoDB.
 - [ ] **Stylist API service.** Stateless TypeScript service so `lib/stylist.ts`,
   `intent.ts`, `taste.ts` and `sizing.ts` are reused, not rewritten.
   Implements the `RemoteStylistProvider` contract.
-- [ ] **Remove the browser API key.** Delete `VITE_STYLIST_API_KEY`;
-  authenticate requests by the shopper's session cookie instead.
+- [x] **Remove the browser API key.** `VITE_STYLIST_API_KEY` is gone: it would
+  have been readable by every visitor.
+- [ ] **Authenticate stylist requests** by the shopper's session cookie.
+- [ ] **Connect the models** — read the server settings in `.env.example`
+  (address, key and name per model). They are named and documented, but
+  nothing reads them until this service exists.
 - [ ] **Pipeline:** intent extraction (small, fast model) → embed → pgvector
   retrieval filtered on live + in stock → the existing hard-constraint
   assembly → rationale. Keep the template rationale as the default; the model
@@ -523,8 +561,6 @@ speed.** No separate vector database and no MongoDB.
 
 ## 10. Housekeeping
 
-- [ ] **Commit the work since the redesign:** size animation, speed work,
-  search, sharing, recently viewed, page titles. Include `public/fonts`.
 - [ ] **Brand name.** Metis was ruled out; Aplomb is the leading candidate.
   Check trademarks (classes 25 and 35), the .com domain and social handles
   before renaming.
