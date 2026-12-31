@@ -148,3 +148,10 @@
 .order-row-text strong { font-weight: 500; letter-spacing: .02em; }
 .order-row-text span { font-size: 0.7812rem; color: var(--ink-3); }
 .order-row-total { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.nfield.usual { display: block; max-width: 340px; margin-bottom: 18px; }
+.person-row { display: flex; align-items: center; gap: 18px; min-height: 48px; border-bottom: 1px solid var(--line); }
+.person-row strong { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.profile-section > .who-btn { margin-top: 10px; }
+.profile-foot { flex-wrap: wrap; }
+.profile-foot > * { max-width: 100%; overflow-wrap: anywhere; }

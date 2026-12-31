@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { GARMENT_SIZES, garmentSpec, SAMPLE_MEASUREMENTS, type Part } from '@/data/garments'
-import { footLengthCm, sizeChart, sizeOptions } from '@/lib/sizing'
+import { SHOES, usRange } from '@/data/us-sizes'
+import { sizeChart } from '@/lib/sizing'
 import type { Slot, Units } from '@/types'
+import { usePerson } from '@/store'
 import './size-guide.css'
 
 interface Props {
@@ -26,6 +28,7 @@ const inches = (cm: number) => Math.round(cm / 2.54)
 export default function SizeGuide({ slot, productId, units, suggested, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const metric = units === 'metric'
+  const yours = usePerson() ? 'Their size' : 'Your size'
   const chart = sizeChart(slot)
   const spec = garmentSpec(productId)
   const parts = Object.keys(spec?.parts ?? {}) as Part[]
@@ -60,7 +63,7 @@ export default function SizeGuide({ slot, productId, units, suggested, onClose }
               <tbody>
                 {GARMENT_SIZES.map((s, i) => (
                   <tr key={s} className={s === suggested ? 'mine' : ''}>
-                    <td>{s}{s === suggested && <span className="sg-you">Your size</span>}</td>
+                    <td>{s}{s === suggested && <span className="sg-you">{yours}</span>}</td>
                     {parts.map((x) => <td key={x}>{metric ? spec.parts[x]!.cm[i] : (spec.parts[x]!.cm[i] / 2.54).toFixed(1)}</td>)}
                   </tr>
                 ))}
@@ -80,12 +83,13 @@ export default function SizeGuide({ slot, productId, units, suggested, onClose }
               the larger for a relaxed fit, the smaller for a close one.
             </p>
             <table className="sg-table">
-              <thead><tr><th>Size</th><th>{chart.measure === 'chest' ? 'Chest' : 'Waist'}</th></tr></thead>
+              <thead><tr><th>Size</th><th>{chart.measure === 'chest' ? 'Chest' : 'Waist'}</th><th>Women’s US/Canada</th></tr></thead>
               <tbody>
                 {chart.rows.map((r) => (
                   <tr key={r.size} className={!spec && r.size === suggested ? 'mine' : ''}>
-                    <td>{r.size}{!spec && r.size === suggested && <span className="sg-you">Your size</span>}</td>
+                    <td>{r.size}{!spec && r.size === suggested && <span className="sg-you">{yours}</span>}</td>
                     <td>{range(r.from, r.to)}</td>
+                    <td>{usRange(chart.measure, r.from, r.to)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -102,14 +106,14 @@ export default function SizeGuide({ slot, productId, units, suggested, onClose }
           <>
             <p className="sg-lede">Measure your foot heel to longest toe, standing, at the end of the day.</p>
             <table className="sg-table">
-              <thead><tr><th>Size</th><th>Foot length</th></tr></thead>
+              <thead><tr><th>Women’s US/Canada</th><th>EU</th><th>Foot length</th></tr></thead>
               <tbody>
-                {sizeOptions('shoes', 'metric')!.map((label) => {
-                  const eu = Number(label.split(' ')[1])
-                  const cm = footLengthCm(eu)
+                {SHOES.map(({ us, eu, cm }) => {
+                  const mine = suggested === `US ${us}` || suggested === `EU ${eu}`
                   return (
-                    <tr key={label} className={label === suggested ? 'mine' : ''}>
-                      <td>{label}{label === suggested && <span className="sg-you">Your size</span>}</td>
+                    <tr key={us} className={mine ? 'mine' : ''}>
+                      <td>{us}{mine && <span className="sg-you">{yours}</span>}</td>
+                      <td>{eu}</td>
                       <td>{metric ? `${cm} cm` : `${(cm / 2.54).toFixed(1)} in`}</td>
                     </tr>
                   )

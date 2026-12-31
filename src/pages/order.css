@@ -44,3 +44,5 @@
   .order-grid { grid-template-columns: minmax(0, 1fr); }
   .order-box { padding: 18px; }
 }
+
+.order-gift { white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { SAMPLE_MEASUREMENTS } from '@/data/garments'
 import { listWords, MEASUREMENT_NAME, type FitResult } from '@/lib/fit'
+import { usePerson } from '@/store'
 import './fit-check.css'
 
 const MARK = { good: '✓', note: '!', bad: '✕' }
@@ -10,10 +11,12 @@ const TONE = { good: 'Good', note: 'Worth knowing', bad: 'Problem' }
 export default function FitCheck({ fit, size }: { fit: FitResult; size: string | null }) {
   const shown = fit.sizes.find((s) => s.size === size) ?? fit.sizes.find((s) => s.size === fit.closest)!
 
-  const title = !fit.best ? 'None of these sizes fit you'
-    : shown.size === fit.best ? `${shown.size} is your best size`
+  const person = usePerson()
+  const who = person?.name ?? 'you'
+  const title = !fit.best ? `None of these sizes fit ${who}`
+    : shown.size === fit.best ? `${shown.size} is ${person ? `${who}’s` : 'your'} best size`
     : shown.fits ? `${shown.size} is wearable, but ${fit.best} fits better`
-    : `${shown.size} won't fit you; choose ${fit.best}`
+    : `${shown.size} won't fit ${who}; choose ${fit.best}`
 
   return (
     <div className={`fitc ${shown.fits ? '' : 'wont'}`}>
@@ -38,7 +41,7 @@ export default function FitCheck({ fit, size }: { fit: FitResult; size: string |
         <p className="fitc-foot">
           Not checked: {listWords(fit.unchecked)}.{' '}
           <Link to="/profile#measurements">
-            Add your {listWords(fit.unchecked.map((p) => MEASUREMENT_NAME[p]))}
+            Add {person ? 'their' : 'your'} {listWords(fit.unchecked.map((p) => MEASUREMENT_NAME[p]))}
           </Link>
         </p>
       )}

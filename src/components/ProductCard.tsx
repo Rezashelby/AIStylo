@@ -2,7 +2,7 @@ import { memo } from 'react'
 import { Link } from 'react-router-dom'
 import { nothingFits } from '@/lib/fit'
 import { needsSize, suggestFor } from '@/lib/sizing'
-import { useProfile, useShop } from '@/store'
+import { usePerson, useProfile, useShop } from '@/store'
 import type { Product } from '@/types'
 import './product-card.css'
 
@@ -12,7 +12,9 @@ function ProductCard({ p, eager }: { p: Product; /** On screen from the start. *
   const add = useShop((s) => s.add)
   const profile = useProfile((s) => s.profile)
   const size = suggestFor(profile, p)?.size
-  const none = nothingFits(profile, p)
+  const owned = useProfile((s) => s.profile.owned?.includes(p.id))
+  const person = usePerson()
+  const none = !owned && nothingFits(profile, p)
 
   return (
     <article className={`pcard ${none ? 'none' : ''}`}>
@@ -29,7 +31,7 @@ function ProductCard({ p, eager }: { p: Product; /** On screen from the start. *
           <Heart filled={saved} />
         </button>
         {/* Only when one tap is enough: a known size, or a piece without one. */}
-        {(size || !needsSize(p.slot)) && (
+        {!owned && (size || !needsSize(p.slot)) && (
           <button className="btn small pcard-quick" onClick={() => add(p)}>
             {size ? `Add size ${size} to bag` : 'Add to bag'}
           </button>
@@ -40,8 +42,9 @@ function ProductCard({ p, eager }: { p: Product; /** On screen from the start. *
       <p className="pcard-brand">{p.brand}, {p.colorName.toLowerCase()}</p>
       <p className="pcard-foot">
         <span className="price">${p.price}</span>
-        {size ? <span className="pcard-size">Your size: {size}</span>
-          : none && <span className="pcard-size none">No size fits you</span>}
+        {owned ? <span className="pcard-size">{person ? `${person.name} has this` : 'You own this'}</span>
+          : size ? <span className="pcard-size">{person ? `${person.name}’s size` : 'Your size'}: {size}</span>
+          : none && <span className="pcard-size none">No size fits {person?.name ?? 'you'}</span>}
       </p>
     </article>
   )

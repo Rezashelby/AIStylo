@@ -85,6 +85,8 @@ export interface CartLine {
   size?: string
   /** True when the size came from the profile rather than the shopper. */
   suggested?: boolean
+  /** Who it was picked for, when that is someone else. */
+  recipient?: { id: string; name: string }
 }
 
 // ── Style profile ─────────────────────────────────────────────────────────
@@ -116,7 +118,14 @@ export interface StyleProfile {
   inseam?: number
   /** Shoulder point to wrist bone, arm slightly bent. */
   arm?: number
+  /** Women's US/Canada or EU; `shoeSystem` tells which from the number. */
   shoeSize?: number
+  /** The size they normally wear: all a gift giver tends to know. Only an estimate. */
+  usualSize?: SizeLabel
+  /** When the measurements were last given, or confirmed to be still right. */
+  sizedAt?: string
+  /** When they asked us to check again later. */
+  sizeAskedAt?: string
   bodyShape?: BodyShape
   fit?: FitPreference
   /** Colours to avoid, as family names matching COLOR_FAMILIES. */
@@ -127,6 +136,8 @@ export interface StyleProfile {
   budgetPerItem?: number
   /** Product ids loved in Style Shuffle. */
   liked?: string[]
+  /** Product ids the shopper already has: their closet. */
+  owned?: string[]
   /** Product ids passed on in Style Shuffle, or in a look marked "not my style". */
   passed?: string[]
   /**
@@ -150,6 +161,8 @@ export interface ProfileQuestion {
   kind: 'choice' | 'number' | 'multi'
   options?: { value: string; label: string; hint?: string }[]
   unit?: string
+  /** Shown in the empty box instead of the allowed range. */
+  example?: string
   min?: number
   max?: number
   /** Higher runs first. */

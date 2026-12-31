@@ -1,0 +1,10 @@
+.size-check { margin: 16px 0; padding: 14px 16px; background: var(--paper-2); border-radius: var(--r-plate); font-size: 0.875rem; line-height: 1.5; }
+.size-check p { margin: 0; color: var(--ink-2); }
+.size-check .size-check-q { font-weight: 600; color: var(--ink); }
+.size-check-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.size-check .size-check-row button { min-height: 44px; }
+.size-check-row .link-btn { padding-inline: 8px; }
+.size-check-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-top: 10px; }
+.size-check-fields label { display: grid; gap: 5px; align-content: end; font-size: 0.8125rem; min-width: 0; }
+.size-check-fields label::first-letter { text-transform: uppercase; }
+.size-check-fields .field { min-height: 46px; padding: 10px 12px; font-size: 1rem; background: var(--white); min-width: 0; }

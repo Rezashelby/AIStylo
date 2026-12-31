@@ -35,7 +35,7 @@ export default function Dashboard() {
       <header className="apage-head">
         <div>
           <h1 className="apage-title">Dashboard</h1>
-          <p className="apage-sub">{me.companyId === null ? 'All brands' : brands.map((b) => b.name).join(', ')} · last 30 days · sample figures</p>
+          <p className="apage-sub">{me.companyId === null ? 'All brands' : brands.map((b) => b.name).join(', ')} · last 30 days · Canadian dollars · sample figures</p>
         </div>
         <div className="row" style={{ gap: 8 }}>
           {can('money.view') && <button className="abtn ghost">Export CSV</button>}

@@ -4,13 +4,14 @@ import OutfitCard from '@/components/OutfitCard'
 import { hasSizing } from '@/lib/sizing'
 import { readLook } from '@/lib/share'
 import { usePage } from '@/lib/usePage'
-import { useProfile } from '@/store'
+import { usePerson, useProfile } from '@/store'
 import './look.css'
 
 /** A look someone shared. Sizes are the visitor's own, never the sender's. */
 export default function Look() {
   const [params] = useSearchParams()
   const profile = useProfile((s) => s.profile)
+  const person = usePerson()
   const shared = useMemo(() => readLook(params, profile), [params, profile])
   usePage(shared ? `${shared.look.title}, a shared look` : 'Shared look', { hidden: true })
 
@@ -30,7 +31,7 @@ export default function Look() {
         <h1>A look, shared with you</h1>
         <p className="lede">
           {hasSizing(profile)
-            ? 'The sizes shown are yours.'
+            ? person ? `The sizes shown are ${person.name}’s.` : 'The sizes shown are yours.'
             : <><Link to="/profile#measurements">Add your measurements</Link> to see your size in each piece.</>}
         </p>
         {!!shared.missing && (

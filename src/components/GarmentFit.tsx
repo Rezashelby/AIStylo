@@ -124,8 +124,10 @@ function bodyLines(marks: Marks, shape: Shape, warp: Warp): string {
  * picture always agrees with the fit check. The same facts are given in words
  * beside it, so the lines are hidden from screen readers.
  */
-export default function GarmentFit({ p, size, profile, checks = [] }: {
+export default function GarmentFit({ p, size, profile, who = 'You', checks = [] }: {
   p: Product; size: string | null; profile: StyleProfile; checks?: PartCheck[]
+  /** Whose outline is drawn. */
+  who?: string
 }) {
   const marks = p.marks
   const shape = marks ? garmentShape(p, size, profile) : null
@@ -197,7 +199,7 @@ export default function GarmentFit({ p, size, profile, checks = [] }: {
           })}
         </svg>
       )}
-      {you && <p className="gfit-key" aria-hidden>You</p>}
+      {you && <p className="gfit-key" aria-hidden>{who}</p>}
     </div>
   )
 }

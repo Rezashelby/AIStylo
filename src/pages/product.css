@@ -122,3 +122,8 @@
   .pdp-main { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 24px; }
   .pdp-media { position: sticky; top: 12px; }
 }
+
+.pdp-closet { display: flex; flex-wrap: wrap; column-gap: 22px; margin-top: 14px; font-size: 0.875rem; }
+.pdp-closet .link-btn { min-height: 44px; }
+.pdp-closet p { flex-basis: 100%; margin: 6px 0 0; color: var(--ink-2); line-height: 1.5; }
+.pdp-closet p a { text-decoration: underline; text-underline-offset: 3px; }

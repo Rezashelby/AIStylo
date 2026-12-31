@@ -98,8 +98,9 @@ async function seed(browser) {
   await page.click('.pdp-actions .btn.block')
   await page.goto(`${BASE}/checkout`)
   for (const [name, value] of Object.entries({
-    email: 'shopper@example.com', name: 'Sam Shopper', line1: '1 Test Street', city: 'London', postcode: 'N1 1AA',
+    email: 'shopper@example.com', name: 'Sam Shopper', line1: '1 Test Street', city: 'Toronto', postcode: 'M5V 2T6',
   })) await page.fill(`[name="${name}"]`, value)
+  await page.selectOption('[name="region"]', 'ON')
   await page.click('.co-place')
   await page.waitForURL(/\/orders\//)
   const orderId = new URL(page.url()).pathname.split('/').pop()

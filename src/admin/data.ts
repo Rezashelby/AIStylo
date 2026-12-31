@@ -114,7 +114,7 @@ export const revenueSeries = (() => {
 })()
 
 export const money = (n: number) =>
-  n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+  n.toLocaleString('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 })
 
 export const shortDate = (iso: string | Date) =>
   new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })

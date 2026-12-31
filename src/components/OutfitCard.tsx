@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import LookBoard from './LookBoard'
-import { lookKey, useProfile, useShop } from '@/store'
+import { suggestFor } from '@/lib/sizing'
+import { lookKey, usePerson, useProfile, useShop } from '@/store'
 import { lookPath } from '@/lib/share'
 import { feedbackOptions, feedbackPatch, swapPiece, type LookFeedback } from '@/lib/stylist'
 import type { Outfit, Slot } from '@/types'
@@ -42,7 +43,12 @@ export default function OutfitCard({ o, index = 0, onFeedback, readOnly }: Props
     setLook(o); setTried({}); setExhausted(null); setAsking(false); setNote(null)
   }, [o])
 
-  const total = look.items.reduce((a, p) => a + p.price, 0)
+  const person = usePerson()
+  const wearer = useProfile((s) => s.profile)
+  const has = (id: string) => wearer.owned?.includes(id) ?? false
+  const toBuy = look.items.filter((p) => !has(p.id))
+  const mine = look.items.length - toBuy.length
+  const total = toBuy.reduce((a, p) => a + p.price, 0)
   const swapped = lookKey(look) !== lookKey(o)
 
   const swap = (id: string, slot: Slot) => {
@@ -92,7 +98,9 @@ export default function OutfitCard({ o, index = 0, onFeedback, readOnly }: Props
         <div>
           <h3 className="ocard-title">{look.title}</h3>
           <p className="ocard-total">
-            <span className="price">${total.toLocaleString('en-US')}</span> for {look.items.length} pieces{swapped && ', edited'}
+            {toBuy.length
+              ? <><span className="price">${total.toLocaleString('en-US')}</span> for {toBuy.length} {toBuy.length === 1 ? 'piece' : 'pieces'}{mine > 0 && `, plus ${mine} ${person ? 'they' : 'you'} own`}</>
+              : `${person ? 'They' : 'You'} own all of it`}{swapped && ', edited'}
           </p>
         </div>
         <div className="ocard-tools">
@@ -109,7 +117,7 @@ export default function OutfitCard({ o, index = 0, onFeedback, readOnly }: Props
       </header>
       {shared && (
         <p className="ocard-note" role="status">
-          {shared === 'copied' ? 'Link copied. Anyone with it can see this look, but not your sizes.'
+          {shared === 'copied' ? 'Link copied. Anyone with it can see this look, but not the sizes.'
             : <>Copy this link: <input className="field" readOnly value={shared} aria-label="Link to this look" onFocus={(e) => e.target.select()} /></>}
         </p>
       )}
@@ -118,21 +126,23 @@ export default function OutfitCard({ o, index = 0, onFeedback, readOnly }: Props
 
       <ul className="ocard-items">
         {look.items.map((p) => {
-          const sized = look.sizes?.find((s) => s.productId === p.id)
+          // Worked out now, not when the look was made: a saved look may be
+          // from before the measurements changed, or for someone else.
+          const sized = suggestFor(wearer, p)
           return (
             <li key={p.slot}>
               <Link to={`/product/${p.id}`}>{p.name}</Link>
-              {sized && (
+              {sized && !has(p.id) && (
                 <span className="ocard-size" title={`Suggested size, from ${sized.basis}`}>
                   {sized.size}{sized.confidence === 'low' && '?'}
                 </span>
               )}
-              <span className="price">${p.price}</span>
+              {has(p.id) ? <span className="ocard-owned">{person ? 'They' : 'You'} own this</span> : <span className="price">${p.price}</span>}
               {!readOnly && <button
                 className="ocard-swap"
                 onClick={() => swap(p.id, p.slot)}
                 aria-label={`Swap the ${p.name} for another ${SLOT_LABEL[p.slot]?.toLowerCase() ?? p.slot}`}
-                title={exhausted === p.id ? 'No other piece suits this look and fits you' : 'Swap this piece'}
+                title={exhausted === p.id ? 'No other piece suits this look and fits' : 'Swap this piece'}
                 disabled={exhausted === p.id}
               >
                 {exhausted === p.id ? 'No others' : <><SwapIcon /> Swap</>}
@@ -163,9 +173,11 @@ export default function OutfitCard({ o, index = 0, onFeedback, readOnly }: Props
               {asking ? 'Never mind' : 'Not for me'}
             </button>
           )}
-          <button className="btn" onClick={() => look.items.forEach((p) => add(p))}>
-            Add look to bag
-          </button>
+          {toBuy.length > 0 && (
+            <button className="btn" onClick={() => toBuy.forEach((p) => add(p))}>
+              {!mine ? 'Add look to bag' : toBuy.length === 1 ? 'Add the missing piece' : `Add the ${toBuy.length} missing pieces`}
+            </button>
+          )}
         </div>
       </footer>
     </article>

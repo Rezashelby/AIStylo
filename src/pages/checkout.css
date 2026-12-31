@@ -29,13 +29,13 @@
 .co-field.wide { grid-column: 1 / -1; }
 .co-field > span { font-size: 0.8125rem; font-weight: 500; }
 .co-field em { font-style: normal; font-weight: 400; color: var(--ink-3); }
-.co-field input, .co-field select {
+.co-field input, .co-field select, .co-field textarea {
   width: 100%; min-height: 48px; padding: 12px 14px;
   background: var(--white); border: 1px solid var(--line-2); border-radius: 10px;
   font-size: 1rem; /* no iOS zoom on focus */
   transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
 }
-.co-field input:focus, .co-field select:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(14,17,22,.06); }
+.co-field input:focus, .co-field select:focus, .co-field textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(14,17,22,.06); }
 .co-field.bad input { border-color: var(--danger); }
 .co-field small { font-size: 0.7812rem; color: var(--danger); }
 
@@ -114,3 +114,9 @@
   .co-summary { position: static; order: -1; }
   .co-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.co-gift { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+.co-gift textarea { resize: vertical; font-family: inherit; }
+.co-gift .co-note { margin: 0; line-height: 1.5; }
+.co-check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.co-check input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--ink); }

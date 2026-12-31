@@ -1,0 +1,22 @@
+.closet-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.closet-row figure { margin: 0; text-align: center; }
+.closet-row img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: contain; background: var(--paper-2); border-radius: var(--r-plate); }
+.closet-row .link-btn { min-height: 44px; font-size: 0.8125rem; }
+
+.closet > .btn { min-height: 44px; }
+
+.closet-pick { margin-top: 28px; }
+.closet-pick h3, .closet-looks h3 { font-size: var(--fs-h4); margin-bottom: 14px; }
+.closet-pick-item { position: relative; text-align: left; font-size: 0.8125rem; line-height: 1.35; color: var(--ink-2); }
+.closet-pick-item span { display: block; margin-top: 7px; }
+.closet-pick-item.on { color: var(--accent); font-weight: 600; }
+.closet-pick-item.on img { box-shadow: inset 0 0 0 2px var(--accent); }
+.closet-pick-item.on::after {
+  content: '✓'; position: absolute; top: 8px; right: 8px; width: 24px; height: 24px;
+  display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--white); font-size: 0.8125rem;
+}
+.closet-looks { margin-top: 44px; }
+
+@media (max-width: 760px) {
+  .closet-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+}

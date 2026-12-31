@@ -2,13 +2,16 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ChatMessage, Weather } from '@/types'
 import { Link, useSearchParams } from 'react-router-dom'
 import OutfitCard from '@/components/OutfitCard'
+import SizeCheck from '@/components/SizeCheck'
+import WhoFor from '@/components/WhoFor'
+import { soundsLikeGift } from '@/lib/gift'
 import ProfileQuestions from '@/components/ProfileQuestions'
 import { stylist } from '@/lib/ai/provider'
 import { confidenceNote, nextQuestions } from '@/lib/profileGaps'
 import { completeness } from '@/lib/sizing'
 import { localWeather } from '@/lib/weather'
 import { usePage } from '@/lib/usePage'
-import { useChat, useProfile } from '@/store'
+import { useChat, usePerson, useProfile } from '@/store'
 import './stylist.css'
 
 const STARTERS = [
@@ -28,6 +31,7 @@ export default function Stylist() {
   const { messages, busy, push, update, setBusy, reset } = useChat()
   const profile = useProfile((s) => s.profile)
   const skipped = useProfile((s) => s.skipped)
+  const person = usePerson()
   const [input, setInput] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
   const abortRef = useRef<AbortController | null>(null)
@@ -36,6 +40,15 @@ export default function Stylist() {
   const [weatherState, setWeatherState] = useState<'idle' | 'loading' | string>('idle')
   const weatherRef = useRef<Weather | null>(null)
   weatherRef.current = weather
+
+  // On unless they ask for all-new looks; only matters once the closet has something in it.
+  const [closet, setCloset] = useState(true)
+  const closetRef = useRef(closet)
+  closetRef.current = closet
+  const profileNow = () => {
+    const now = useProfile.getState().profile
+    return closetRef.current ? now : { ...now, owned: undefined }
+  }
 
   const send = useCallback(async (text: string) => {
     const query = text.trim()
@@ -59,7 +72,7 @@ export default function Stylist() {
 
       const res = await stylist.style({
         query, history, count: 4, signal: ctrl.signal,
-        profile: useProfile.getState().profile,
+        profile: profileNow(),
         weather: weatherRef.current ?? undefined,
       })
       update(replyId, {
@@ -95,7 +108,7 @@ export default function Stylist() {
       const res = await stylist.style({
         query: prompt.content,
         count: 4,
-        profile: useProfile.getState().profile,
+        profile: profileNow(),
         weather: weatherRef.current ?? undefined,
       })
       update(botMessage.id, {
@@ -125,7 +138,17 @@ export default function Stylist() {
     }
     weatherRef.current = next
     setWeather(next)
-    // Show the effect on the looks already on screen, as profile answers do.
+    restyleLast()
+  }
+
+  const toggleCloset = () => {
+    closetRef.current = !closet
+    setCloset(!closet)
+    restyleLast()
+  }
+
+  /** Show the effect on the looks already on screen, as profile answers do. */
+  const restyleLast = () => {
     const last = [...useChat.getState().messages].reverse()
       .find((m) => m.role === 'assistant' && !m.pending && m.outfits?.length)
     if (last) restyle(last)
@@ -152,7 +175,8 @@ export default function Stylist() {
 
   const empty = messages.length === 0
   const lastBotId = [...messages].reverse().find((m) => m.role === 'assistant' && !m.pending)?.id
-  const note = confidenceNote(profile)
+  const note = confidenceNote(profile, person?.name)
+  const lastAsk = [...messages].reverse().find((m) => m.role === 'user')?.content
   const filled = completeness(profile)
 
   return (
@@ -160,9 +184,11 @@ export default function Stylist() {
       <div className="wrap stylist-inner">
         <header className="stylist-head">
           <div>
-            <h1 className="stylist-title">Your stylist</h1>
+            <h1 className="stylist-title">{person ? `Styling ${person.name}` : 'Your stylist'}</h1>
           </div>
           <div className="stylist-head-right">
+            {/* Switching clears looks sized for somebody else, then asks the same again. */}
+            <WhoFor onChange={() => { if (lastAsk) send(lastAsk) }} />
             {filled > 0 && (
               <Link to="/profile" className="profile-chip" title={`Style profile ${filled}% complete`}>
                 <span className="profile-ring" style={{ '--pct': `${filled}%` } as React.CSSProperties} />
@@ -180,9 +206,9 @@ export default function Stylist() {
         <div className="thread scroll-thin" ref={scrollRef}>
           {empty ? (
             <div className="starter">
-              <h2>What are you dressing for?</h2>
+              <h2>{person ? `What is ${person.name} dressing for?` : 'What are you dressing for?'}</h2>
               <p className="lede">
-                Say where, when and how dressed up you want to be. Or start with
+                Say where, when and how dressed up {person ? 'they' : 'you'} want to be. Or start with
                 one of these.
               </p>
               <div className="starter-grid">
@@ -224,13 +250,21 @@ export default function Stylist() {
                       {/* Ask only under the most recent reply, so earlier turns
                           do not accumulate stale question cards. */}
                       {m.id === lastBotId && !!m.outfits?.length && (() => {
-                        const ask = nextQuestions(profile, m.intent).filter(
+                        const ask = nextQuestions(profile, m.intent, 2, person?.name).filter(
                           (q) => !skipped.includes(q.id),
                         )
                         return ask.length ? (
                           <ProfileQuestions questions={ask} onAnswered={() => restyle(m)} />
                         ) : null
                       })()}
+
+                      {m.id === lastBotId && !person && soundsLikeGift(lastAsk) && (
+                        <div className="bot-note">
+                          Is this for someone else? These sizes are for you.{' '}
+                          <WhoFor label="Set who it’s for" onChange={() => { if (lastAsk) send(lastAsk) }} />
+                        </div>
+                      )}
+                      {m.id === lastBotId && !!m.outfits?.length && <SizeCheck onSaved={() => restyle(m)} />}
 
                       {m.id === lastBotId && !!m.outfits?.length && note && (
                         <p className="bot-note">{note}</p>
@@ -261,6 +295,12 @@ export default function Stylist() {
               : 'Dress for my weather'}
             {weather && <span aria-hidden className="weather-x">×</span>}
           </button>
+          {!!profile.owned?.length && (
+            <button type="button" className={`weather-chip ${closet ? 'on' : ''}`} onClick={toggleCloset} aria-pressed={closet} disabled={busy}>
+              {closet ? `Using ${person ? 'their' : 'my'} closet (${profile.owned.length})` : person ? 'Use their closet' : 'Use my closet'}
+              {closet && <span aria-hidden className="weather-x">×</span>}
+            </button>
+          )}
           {weatherState !== 'idle' && weatherState !== 'loading' && (
             <span className="weather-err" role="status">{weatherState}</span>
           )}
@@ -271,7 +311,7 @@ export default function Stylist() {
             className="field"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={empty ? 'Where are you going?' : 'Ask for another look, or change something…'}
+            placeholder={empty ? (person ? 'What’s the occasion?' : 'Where are you going?') : 'Ask for another look, or change something…'}
             aria-label="Message the stylist"
             disabled={busy}
           />

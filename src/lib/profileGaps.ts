@@ -1,5 +1,5 @@
 import type { ProfileQuestion, StyleIntent, StyleProfile } from '@/types'
-import { hasSizing } from './sizing'
+import { hasSizing, USUAL_SIZES } from './sizing'
 
 /**
  * Deciding what to ask.
@@ -77,11 +77,11 @@ const QUESTIONS: Record<string, ProfileQuestion> = {
   shoeSize: {
     id: 'shoeSize',
     field: 'shoeSize',
-    question: 'Shoe size?',
+    question: 'Shoe size? Women’s US/Canada or EU, either is fine.',
     because: "So I only show footwear you can actually order.",
     kind: 'number',
-    unit: 'EU',
-    min: 33,
+    example: '8.5 or 39',
+    min: 4,
     max: 50,
     weight: 60,
   },
@@ -116,7 +116,22 @@ const QUESTIONS: Record<string, ProfileQuestion> = {
   },
 }
 
-const IMPERIAL_UNITS: Record<string, string> = { cm: 'in', kg: 'lbs', EU: 'US' }
+/**
+ * When shopping for someone else: only what a friend or relative might know.
+ * Nobody should have to ask a person's waist or weight to buy them a present.
+ */
+const FOR_SOMEONE = (name: string): ProfileQuestion[] => [
+  {
+    ...QUESTIONS.fit, id: 'usualSize', field: 'usualSize', weight: 100, options: USUAL_SIZES,
+    question: `What size does ${name} usually wear?`,
+    because: 'It gives a starting size. Brands differ, so I mark it as an estimate. A label in something they wear often is a good clue.',
+  },
+  { ...QUESTIONS.budgetPerItem, weight: 90, question: 'How much would you like to spend per piece?', because: 'So I only show presents in your range.' },
+  { ...QUESTIONS.shoeSize, question: `${name}’s shoe size, if you know it? Women’s US/Canada or EU.`, because: 'So shoes come in a size they can wear.' },
+  { ...QUESTIONS.fit, weight: 50, question: `How does ${name} like clothes to sit?`, because: 'It guides which cuts I put forward.' },
+]
+
+const IMPERIAL_UNITS: Record<string, string> = { cm: 'in', kg: 'lbs' }
 
 /** Re-label a question's unit for the shopper's chosen system. */
 function localise(q: ProfileQuestion, units: StyleProfile['units']): ProfileQuestion {
@@ -141,8 +156,14 @@ export function nextQuestions(
   profile: StyleProfile,
   intent?: StyleIntent,
   limit = 2,
+  someone?: string,
 ): ProfileQuestion[] {
   const missing = (f: keyof StyleProfile) => profile[f] === undefined || profile[f] === null
+  if (someone) {
+    return FOR_SOMEONE(someone)
+      .filter((q) => missing(q.field) && !(q.field === 'budgetPerItem' && intent?.budget) && !(q.field === 'usualSize' && hasSizing(profile)))
+      .slice(0, limit)
+  }
   const pool: ProfileQuestion[] = []
 
   // Fit preference is the highest-value single answer, always worth asking.
@@ -173,7 +194,12 @@ export function nextQuestions(
  * How much the stylist's answer is limited by what it does not know.
  * Drives the honest "I could do better if…" line under a set of looks.
  */
-export function confidenceNote(profile: StyleProfile): string | null {
+export function confidenceNote(profile: StyleProfile, someone?: string): string | null {
+  if (someone) {
+    return !hasSizing(profile) ? `I don’t know ${someone}’s size yet, so check it before you buy.`
+      : profile.chest || profile.waist ? null
+      : `Sizes for ${someone} are estimates. If you’re unsure, a bag, scarf or jewellery always fits.`
+  }
   if (!hasSizing(profile) && !profile.fit) {
     return 'I styled these on look alone — I have no sizing or fit preference for you yet.'
   }
@@ -181,7 +207,7 @@ export function confidenceNote(profile: StyleProfile): string | null {
     return 'These match your fit preference, but I cannot suggest sizes without a measurement.'
   }
   if (!profile.fit) {
-    return 'Sizes are based on your measurements; telling me how you like things to fit would sharpen them.'
+    return 'Sizes are based on what you told me; telling me how you like things to fit would sharpen them.'
   }
   return null
 }

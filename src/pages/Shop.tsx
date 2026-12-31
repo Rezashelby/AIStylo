@@ -1,13 +1,14 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import ProductCard from '@/components/ProductCard'
+import WhoFor from '@/components/WhoFor'
 import SearchForm from '@/components/SearchForm'
 import { brands, catalog } from '@/data/catalog'
 import { listWords, nothingFits } from '@/lib/fit'
 import { searchProducts } from '@/lib/search'
 import { hasSizing } from '@/lib/sizing'
 import { usePage } from '@/lib/usePage'
-import { useProfile } from '@/store'
+import { usePerson, useProfile } from '@/store'
 import type { Occasion, Slot } from '@/types'
 import './shop.css'
 
@@ -44,6 +45,7 @@ export default function Shop() {
     if (hash === '#search') document.getElementById('search')?.focus({ preventScroll: true })
   }, [hash, key])
   const profile = useProfile((s) => s.profile)
+  const person = usePerson()
   const canFit = hasSizing(profile)
   const fitsOnly = canFit && params.get('fits') === '1'
   const [sort, setSort] = useState<Sort>('featured')
@@ -101,11 +103,12 @@ export default function Shop() {
           <label className="fits-toggle">
             <input type="checkbox" checked={fitsOnly} onChange={(e) => set('fits', e.target.checked ? '1' : 'all')} />
             <i aria-hidden />
-            Only what fits me
+            Only what fits {person?.name ?? 'me'}
           </label>
         ) : (
-          <Link to="/profile#measurements" className="fits-add">Add your measurements to see what fits</Link>
+          <Link to="/profile#measurements" className="fits-add">Add {person ? `${person.name}’s` : 'your'} measurements to see what fits</Link>
         )}
+        <WhoFor />
       </header>
 
       <nav className="shop-slots" aria-label="Category">

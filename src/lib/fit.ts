@@ -53,7 +53,7 @@ export const BODY: Record<Part, { field: 'chest' | 'waist' | 'hips' | 'arm' | 'i
 }
 
 /** The shopper's measurement in cm. Half-typed or impossible numbers count as missing. */
-function bodyCm(profile: StyleProfile, part: Part): number | null {
+export function bodyCm(profile: StyleProfile, part: Part): number | null {
   const { field, min, max } = BODY[part]
   const v = profile[field]
   if (!v) return null
@@ -95,8 +95,8 @@ function checkWidth(
     const text = `loose by about ${length(off, units)}`
     return { part, tone: 'note', off, short: `${length(off, units)} loose`, text: hangs ? `${text}; wear a belt or have it taken in` : text }
   }
-  if (off < -WIDTH_TOLERANCE) return { part, tone: 'note', off, short: 'close', text: `fits, but closer than ${fit === 'true' ? 'designed' : 'you like'}` }
-  return { part, tone: 'good', off, short: 'good', text: fit === 'true' || hangs ? 'sits as designed' : 'sits how you like it' }
+  if (off < -WIDTH_TOLERANCE) return { part, tone: 'note', off, short: 'close', text: `fits, but closer than ${fit === 'true' ? 'designed' : 'preferred'}` }
+  return { part, tone: 'good', off, short: 'good', text: fit === 'true' || hangs ? 'sits as designed' : 'sits as preferred' }
 }
 
 function checkLength(part: Part, garment: number, body: number, spec: GarmentSpec, units: Units): PartCheck {

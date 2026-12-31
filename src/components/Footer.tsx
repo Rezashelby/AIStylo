@@ -44,7 +44,7 @@ export default function Footer() {
       </div>
 
       <div className="wrap foot-base">
-        <p className="muted">© {new Date().getFullYear()} AIStylo</p>
+        <p className="muted">© {new Date().getFullYear()} AIStylo · Prices in Canadian dollars</p>
         <Link to="/admin" className="muted foot-admin">Admin</Link>
       </div>
     </footer>

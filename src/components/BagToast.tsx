@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { lineKey, useShop } from '@/store'
+import { lineKey, personOf, useProfile, useShop } from '@/store'
 import './bag-toast.css'
 
 const count = (cart: ReturnType<typeof useShop.getState>['cart']) => cart.reduce((a, l) => a + l.qty, 0)
@@ -28,8 +28,10 @@ export default function BagToast() {
     clearTimeout(timers.current.batch)
     timers.current.batch = window.setTimeout(() => {
       const { added, name } = pending.current
+      const person = personOf(useProfile.getState())
+      const where = person ? `your bag, for ${person.name}` : 'your bag'
       pending.current = { added: 0, name: '' }
-      setMsg({ text: added === 1 ? `${name} added to your bag` : `${added} pieces added to your bag`, id: Date.now() })
+      setMsg({ text: added === 1 ? `${name} added to ${where}` : `${added} pieces added to ${where}`, id: Date.now() })
       clearTimeout(timers.current.hide)
       timers.current.hide = window.setTimeout(() => setMsg(null), 3200)
     }, 40)

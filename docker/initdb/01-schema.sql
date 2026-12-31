@@ -104,7 +104,10 @@ CREATE TABLE orders (
   tax         numeric(10,2) NOT NULL DEFAULT 0,
   shipping    numeric(10,2) NOT NULL DEFAULT 0,
   total       numeric(10,2) NOT NULL DEFAULT 0,
-  placed_at   timestamptz NOT NULL DEFAULT now()
+  placed_at   timestamptz NOT NULL DEFAULT now(),
+  is_gift      boolean NOT NULL DEFAULT false,
+  gift_message text CHECK (char_length(gift_message) <= 300),
+  hide_prices  boolean NOT NULL DEFAULT false   -- on the packing slip
 );
 CREATE INDEX orders_customer_idx ON orders (customer_id, placed_at DESC);
 CREATE INDEX orders_status_idx   ON orders (status, placed_at DESC);

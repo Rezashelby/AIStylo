@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import BagToast from '@/components/BagToast'
+import { ForBar } from '@/components/WhoFor'
 import Home from '@/pages/Home'
 import { usePage } from '@/lib/usePage'
 
@@ -75,6 +76,7 @@ export default function App() {
     <div className="app">
       <ScrollToTop />
       {!isAdmin && <Nav />}
+      {!isAdmin && !bare && <ForBar />}
       <main className="app-main">
         <Suspense fallback={<Loading />}>
           <Routes>

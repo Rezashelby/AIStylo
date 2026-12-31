@@ -95,11 +95,12 @@ function QuestionRow({
           <div className="pq-input">
             <input
               type="number"
+              step="any"
               inputMode="decimal"
               className="field"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder={q.min && q.max ? `${q.min}–${q.max}` : ''}
+              placeholder={q.example ?? (q.min && q.max ? `${q.min}–${q.max}` : '')}
               min={q.min}
               max={q.max}
               aria-label={q.question}

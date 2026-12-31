@@ -17,10 +17,20 @@ export interface Address {
   line1: string
   line2?: string
   city: string
+  /** Province or state code, where addresses have one. */
+  region?: string
   postcode: string
   country: string
   phone?: string
 }
+
+/** Present when the order is a gift. */
+export interface Gift {
+  message?: string
+  /** Leave prices off the packing slip. */
+  hidePrices: boolean
+}
+export const GIFT_MESSAGE_MAX = 300
 
 export type OrderStatus = 'placed' | 'paid' | 'shipped' | 'delivered' | 'cancelled'
 
@@ -31,6 +41,7 @@ export interface Order {
   lines: CartLine[]
   address: Address
   delivery: DeliveryOption['id']
+  gift?: Gift
   subtotal: number
   shipping: number
   total: number
@@ -47,6 +58,7 @@ export interface OrderDraft {
   lines: CartLine[]
   address: Address
   delivery: DeliveryOption['id']
+  gift?: Gift
   /** Prevents a double-click or retry from placing the same order twice. */
   idempotencyKey: string
 }
@@ -84,6 +96,7 @@ export class LocalOrderProvider implements OrderProvider {
       lines: draft.lines,
       address: draft.address,
       delivery: draft.delivery,
+      ...(draft.gift && { gift: draft.gift }),
       ...price(draft),
     }
     placed.set(draft.idempotencyKey, order)
@@ -119,6 +132,7 @@ export class RemoteOrderProvider implements OrderProvider {
         lines: draft.lines.map((l) => ({ productId: l.product.id, size: l.size, qty: l.qty })),
         address: draft.address,
         delivery: draft.delivery,
+        gift: draft.gift,
       }),
     })
     if (!res.ok) throw new Error(`Orders API ${res.status}`)

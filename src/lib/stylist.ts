@@ -75,6 +75,9 @@ const SPECIFICITY = ['red', 'green', 'navy', 'brown', 'neutral', 'grey', 'white'
 
 // ── Retrieval ─────────────────────────────────────────────────────────────
 
+/** Whether the shopper already has this piece. */
+export const owns = (profile: StyleProfile | undefined, p: Product) => Boolean(profile?.owned?.includes(p.id))
+
 /** Relevance of one garment to the request, roughly 0..1. */
 export function relevance(
   p: Product, intent: StyleIntent, season: Season, profile?: StyleProfile,
@@ -98,12 +101,18 @@ export function relevance(
   const hits = intent.keywords.filter((k) => haystack.includes(k)).length
   score += Math.min(hits * 0.09, 0.27)
 
-  if (intent.budget && p.price > intent.budget) score -= 0.3
+  // Already paid for: a budget is no reason to leave it in the wardrobe.
+  const owned = owns(profile, p)
+  if (intent.budget && p.price > intent.budget && !owned) score -= 0.3
 
   // ── Profile preferences ────────────────────────────────────────────────
   if (profile) {
+    // Enough to win between pieces that suit equally well, not enough to put
+    // something unsuitable in a look just because they have it.
+    if (owned) score += 0.25
+
     // A stated per-item ceiling behaves like a soft budget.
-    if (profile.budgetPerItem && p.price > profile.budgetPerItem) score -= 0.26
+    if (profile.budgetPerItem && p.price > profile.budgetPerItem && !owned) score -= 0.26
 
     // avoidColors is a strong preference, not an absolute — see `excluded()`
     // for the hard exclusions, which are filtered out of the pool entirely.
@@ -136,7 +145,8 @@ export function relevance(
  * wins when it is the only candidate for a slot.
  */
 function excluded(p: Product, profile?: StyleProfile): boolean {
-  return Boolean(profile?.avoidSlots?.includes(p.slot)) || nothingFits(profile, p)
+  // What they own fits them well enough to have kept it.
+  return Boolean(profile?.avoidSlots?.includes(p.slot)) || (!owns(profile, p) && nothingFits(profile, p))
 }
 
 // ── Assembly ──────────────────────────────────────────────────────────────
@@ -174,7 +184,8 @@ function buildOutfit(
         const base = relevance(p, intent, season, profile) + cohesion(p, items) * 0.6
         // Nudge away from garments already used in an earlier look so the
         // five results read as genuinely different options.
-        return { p, s: used.has(p.id) ? base - 0.45 : base }
+        // Wearing something you own again is the point, so it counts less.
+        return { p, s: used.has(p.id) ? base - (owns(profile, p) ? 0.25 : 0.45) : base }
       })
       .sort((a, b) => b.s - a.s)
 
@@ -448,6 +459,7 @@ export function feedbackPatch(
 /** Size guidance per garment, omitting slots where sizing is not meaningful. */
 function sizesFor(items: Product[], profile: StyleProfile): SizedItem[] {
   return items.flatMap((p) => {
+    if (owns(profile, p)) return []
     const s = suggestFor(profile, p)
     return s ? [{ productId: p.id, size: s.size, confidence: s.confidence, basis: s.basis }] : []
   })
@@ -458,10 +470,10 @@ function composeReply(
 ): string {
   // Said plainly, so a short or empty answer is never mistaken for taste.
   const misfits = catalog.filter(
-    (p) => !profile?.avoidSlots?.includes(p.slot) && nothingFits(profile, p),
+    (p) => !profile?.avoidSlots?.includes(p.slot) && !owns(profile, p) && nothingFits(profile, p),
   ).length
   if (!outfits.length && misfits) {
-    return `I couldn't put together a full look that would fit you. ${misfits} ${misfits === 1 ? 'piece has' : 'pieces have'} no size that matches your measurements, and I'd rather say so than suggest something that won't fit.`
+    return `I couldn't put together a full look that would fit. ${misfits} ${misfits === 1 ? 'piece has' : 'pieces have'} no size that matches the measurements, and I'd rather say so than suggest something that won't fit.`
   }
   if (!outfits.length) {
     return "I couldn't assemble a full look from the current catalogue for that. Try naming an occasion, such as work, evening, weekend, travel or formal."
@@ -471,18 +483,51 @@ function composeReply(
   if (weather && !intent.season) {
     const layers = outfits.filter((o) => o.items.some((p) => p.slot === 'outerwear')).length
     const plan = needsLayer(weather)
-      ? (layers === outfits.length ? 'so each one carries a layer' : 'so bring a layer you already own')
+      ? (layers === outfits.length ? 'so each one carries a layer' : 'so bring a layer')
       : !layers ? 'so I left the outer layers out' : 'so the layers are optional'
     bits.push(`It's ${weather.tempC}° and ${weather.summary} where you are, ${plan}.`)
   }
   if (intent.formality && intent.formality >= 4) bits.push('I kept things dressed up.')
   if (intent.colors?.length) bits.push(`Leaning into ${intent.colors.join(' and ')} as you asked.`)
   if (intent.budget) bits.push(`Filtered to pieces under $${intent.budget}.`)
-  if (profile?.fit && profile.fit !== 'true') bits.push(`Sized for the ${profile.fit} fit you like.`)
-  if (misfits) bits.push(`I left out ${misfits} ${misfits === 1 ? 'piece' : 'pieces'} with no size that would fit you.`)
-  if (profile?.liked?.length) bits.push('Weighted toward what you loved in Style Shuffle.')
+  if (profile?.fit && profile.fit !== 'true') bits.push(`Sized for ${/^o/.test(profile.fit) ? 'an' : 'a'} ${profile.fit} fit.`)
+  if (misfits) bits.push(`I left out ${misfits} ${misfits === 1 ? 'piece' : 'pieces'} with no size that would fit.`)
+  if (profile?.liked?.length) bits.push('Weighted toward the Style Shuffle favourites.')
+  const worn = outfits.filter((o) => o.items.some((p) => owns(profile, p))).length
+  if (worn) bits.push(`${worn === outfits.length ? (worn === 1 ? 'It uses' : 'All of them use') : worn === 1 ? 'One uses' : `${worn} use`} pieces already in the closet.`)
   bits.push('Swap any piece you don’t like.')
   return bits.join(' ')
+}
+
+/** Pieces from the closet that would really be worn with this one. */
+export function wornWith(p: Product, profile?: StyleProfile): Product[] {
+  const clash = (a: Slot, b: Slot) => a === b || (a === 'dress' && (b === 'top' || b === 'bottom'))
+  return catalog.filter((x) =>
+    owns(profile, x) && x.id !== p.id
+    && !clash(p.slot, x.slot) && !clash(x.slot, p.slot)
+    && harmony(p.color, x.color) >= 0.8
+    && Math.abs(p.formality - x.formality) <= 1
+    && p.occasions.some((o) => x.occasions.includes(o))
+    && p.seasons.some((s) => x.seasons.includes(s)))
+}
+
+const CLOSET_FOR: Occasion[] = ['weekend', 'work', 'evening', 'travel', 'formal']
+
+/** Looks for different occasions that use the closet, fewest pieces to buy first. */
+export function closetLooks(profile: StyleProfile, count = 4): Outfit[] {
+  if (!profile.owned?.length) return []
+  const toBuy = (o: Outfit) => o.items.filter((p) => !owns(profile, p)).length
+  const seen = new Set<string>()
+  return CLOSET_FOR
+    .flatMap((occasion) => styleRequest(occasion, 3, profile).outfits)
+    .filter((o) => toBuy(o) < o.items.length)
+    .sort((a, b) => toBuy(a) - toBuy(b) || b.score - a.score)
+    .filter((o) => {
+      const key = o.items.map((p) => p.id).sort().join('|')
+      return seen.has(key) ? false : seen.add(key)
+    })
+    .slice(0, count)
+    .map((o, i) => ({ ...o, id: `closet-${i + 1}` }))
 }
 
 /** Items that finish a look the user already started. */
@@ -499,7 +544,8 @@ export function completeLook(seed: Product, count = 3, profile?: StyleProfile): 
   for (const slot of wanted) {
     if (picks.length >= count) break
     const best = catalog
-      .filter((p) => p.slot === slot && p.id !== seed.id && !nothingFits(profile, p))
+      // Offered for sale, so never something they have.
+      .filter((p) => p.slot === slot && p.id !== seed.id && !owns(profile, p) && !nothingFits(profile, p))
       .map((p) => ({ p, s: relevance(p, intent, season) + cohesion(p, [seed, ...picks]) * 0.8 }))
       .sort((a, b) => b.s - a.s)[0]
     if (best) picks.push(best.p)

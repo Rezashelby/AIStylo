@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom'
 import { usePage } from '@/lib/usePage'
-import { useAuth, useOrders, useProfile } from '@/store'
+import SizeCheck from '@/components/SizeCheck'
+import WhoFor from '@/components/WhoFor'
+import { lineKey, useAuth, useOrders, usePerson, useProfile } from '@/store'
 import { formatDate, ORDER_STATUS } from '@/lib/orders'
 import { money } from '@/lib/pricing'
 import { auth } from '@/lib/auth/provider'
-import { completeness, suggestSize, hasSizing } from '@/lib/sizing'
+import { completeness, suggestSize, hasSizing, shoeSystem, USUAL_SIZES } from '@/lib/sizing'
 import { styleRead } from '@/lib/taste'
-import type { BodyShape, FitPreference, Slot, Units } from '@/types'
+import type { BodyShape, FitPreference, SizeLabel, Slot, Units } from '@/types'
 import './profile.css'
 
 const FITS: { v: FitPreference; label: string; hint: string }[] = [
@@ -31,7 +33,8 @@ const SLOTS: Slot[] = ['top', 'bottom', 'dress', 'outerwear', 'shoes', 'bag', 'a
 
 export default function Profile() {
   usePage('Your style profile', { hidden: true })
-  const { profile, set, reset } = useProfile()
+  const { profile, set, reset, people, shopFor, removePerson } = useProfile()
+  const person = usePerson()
   const user = useAuth((s) => s.user)
   const signOut = useAuth((s) => s.signOut)
   const orders = useOrders((s) => s.orders)
@@ -73,11 +76,11 @@ export default function Profile() {
     <div className="wrap profile-page">
       <header className="profile-head">
         <div>
-          <h1 className="profile-title">What should the stylist know?</h1>
+          <h1 className="profile-title">{person ? `What do you know about ${person.name}?` : 'What should the stylist know?'}</h1>
           <p className="lede">
-            Everything here is optional and stays in your browser. The more you
-            fill in, the less the stylist has to guess — but it works without
-            any of it.
+            {person
+              ? 'Even just the size they usually wear helps. This stays in your browser, separate from your own profile.'
+              : 'Everything here is optional and stays in your browser. The more you fill in, the less the stylist has to guess — but it works without any of it.'}
           </p>
         </div>
         <div className="profile-meter" role="img" aria-label={`Profile ${filled}% complete`}>
@@ -94,7 +97,7 @@ export default function Profile() {
       </header>
 
       {/* ── Account ───────────────────────────────────────────────────── */}
-      {user ? (
+      {person ? null : user ? (
         <div className="account-bar">
           <span className="account-avatar" aria-hidden>{user.email[0].toUpperCase()}</span>
           <div>
@@ -116,7 +119,7 @@ export default function Profile() {
       )}
 
       {/* ── Orders ────────────────────────────────────────────────────── */}
-      <section className="profile-section" id="orders">
+      {!person && <section className="profile-section" id="orders">
         <h2>Your orders</h2>
         {orders.length ? (
           <ul className="order-list">
@@ -124,7 +127,7 @@ export default function Profile() {
               <li key={o.id}>
                 <Link to={`/orders/${o.id}`} className="order-row">
                   <span className="order-row-thumbs" aria-hidden>
-                    {o.lines.slice(0, 3).map((l) => <img key={`${l.product.id}-${l.size}`} src={l.product.image} alt="" />)}
+                    {o.lines.slice(0, 3).map((l) => <img key={lineKey(l)} src={l.product.image} alt="" />)}
                   </span>
                   <span className="order-row-text">
                     <strong>{o.id}</strong>
@@ -138,7 +141,21 @@ export default function Profile() {
         ) : (
           <p className="section-note">No orders yet. When you place one, it'll appear here.</p>
         )}
-      </section>
+      </section>}
+
+      {/* ── People ────────────────────────────────────────────────────── */}
+      {!person && <section className="profile-section" id="people">
+        <h2>People you shop for</h2>
+        <p className="section-note">Keep someone’s sizes for the next present. Only you can see this.</p>
+        {people.map((p) => (
+          <div key={p.id} className="person-row">
+            <strong>{p.name}</strong>
+            <button className="link-btn" onClick={() => { shopFor(p.id); window.scrollTo(0, 0) }} aria-label={`Shop for ${p.name}`}>Shop for them</button>
+            <button className="link-btn" onClick={() => removePerson(p.id)} aria-label={`Remove ${p.name}`}>Remove</button>
+          </div>
+        ))}
+        <WhoFor label="Add someone" />
+      </section>}
 
       {/* ── Units ─────────────────────────────────────────────────────── */}
       <section className="profile-section">
@@ -183,6 +200,14 @@ export default function Profile() {
           and weight. Give whichever you know. Inseam (crotch to ankle bone) and
           arm length (shoulder point to wrist) let us check trouser legs and sleeves.
         </p>
+        <SizeCheck />
+        <label className="nfield usual">
+          <span>Usual size, if you don’t have measurements</span>
+          <select className="field" value={profile.usualSize ?? ''} onChange={(e) => set({ usualSize: (e.target.value || undefined) as SizeLabel | undefined })}>
+            <option value="">Not sure</option>
+            {USUAL_SIZES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+          </select>
+        </label>
         <div className="field-grid">
           <NumField label="Height" unit={metric ? 'cm' : 'in'} value={profile.height}
             onChange={(v) => set({ height: num(v) })} />
@@ -198,13 +223,13 @@ export default function Profile() {
             onChange={(v) => set({ inseam: num(v) })} />
           <NumField label="Arm length" unit={metric ? 'cm' : 'in'} value={profile.arm}
             onChange={(v) => set({ arm: num(v) })} />
-          <NumField label="Shoe size" unit={metric ? 'EU' : 'US'} value={profile.shoeSize}
+          <NumField label="Shoe size, women’s US/Canada or EU" unit={shoeSystem(profile) === 'EU' ? 'EU' : 'US/CA'} value={profile.shoeSize}
             onChange={(v) => set({ shoeSize: num(v) })} />
         </div>
 
         {hasSizing(profile) && !!preview.length && (
           <div className="size-preview">
-            <p className="eyebrow">Your suggested sizes</p>
+            <p className="eyebrow">{person ? 'Their' : 'Your'} suggested sizes</p>
             <ul>
               {preview.map(({ slot, s }) => (
                 <li key={slot}>
@@ -341,8 +366,10 @@ export default function Profile() {
       </section>
 
       <footer className="profile-foot">
-        <Link to="/stylist" className="btn">Style me with this</Link>
-        <button className="link-btn" onClick={reset}>Clear profile</button>
+        <Link to="/stylist" className="btn">{person ? `Style ${person.name}` : 'Style me with this'}</Link>
+        {person
+          ? <button className="link-btn" onClick={() => { removePerson(person.id); window.scrollTo(0, 0) }}>Remove {person.name}</button>
+          : <button className="link-btn" onClick={reset}>Clear profile</button>}
       </footer>
     </div>
   )

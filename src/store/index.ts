@@ -3,7 +3,8 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import type { CartLine, ChatMessage, Outfit, Product, StyleProfile } from '@/types'
 import type { User } from '@/lib/auth/provider'
 import { byId } from '@/data/catalog'
-import { suggestFor } from '@/lib/sizing'
+import { nothingFits } from '@/lib/fit'
+import { resizes, suggestFor } from '@/lib/sizing'
 import type { Order } from '@/lib/orders'
 
 // ── Per-account storage ───────────────────────────────────────────────────
@@ -50,8 +51,9 @@ const ORDERS_KEY = 'aistylo-orders'
  */
 export const lookKey = (o: Outfit) => o.items.map((p) => p.id).sort().join('|')
 
-/** A cart line is a product in a size: the same piece in M and L is two lines. */
-export const lineKey = (l: Pick<CartLine, 'product' | 'size'>) => `${l.product.id}::${l.size ?? ''}`
+/** A cart line is a product in a size, for one person: the same piece in M and L is two lines. */
+export const lineKey = (l: Pick<CartLine, 'product' | 'size' | 'recipient'>) =>
+  `${l.product.id}::${l.size ?? ''}${l.recipient ? `::${l.recipient.id}` : ''}`
 
 interface ShopState {
   cart: CartLine[]
@@ -67,6 +69,8 @@ interface ShopState {
   remove: (key: string) => void
   setQty: (key: string, qty: number) => void
   setSize: (key: string, size: string) => void
+  /** Redo the sizes we suggested, for the person whose measurements changed. */
+  resuggest: () => void
   clear: () => void
   toggleSave: (id: string) => void
   toggleLook: (o: Outfit) => void
@@ -93,8 +97,14 @@ export const useShop = create<ShopState>()(
       viewed: [],
       add: (p, qty = 1, size) =>
         set((s) => {
-          const fallback = size ? undefined : suggestFor(useProfile.getState().profile, p)?.size
-          const next: CartLine = { product: p, qty, size: size ?? fallback, suggested: !size && !!fallback }
+          const { profile } = useProfile.getState()
+          const suggestion = suggestFor(profile, p)?.size
+          const person = personOf(useProfile.getState())
+          // Leaving the suggested size selected is taking the suggestion too.
+          const next: CartLine = {
+            product: p, qty, size: size ?? suggestion, suggested: !!suggestion && (!size || size === suggestion),
+            ...(person && { recipient: { id: person.id, name: person.name } }),
+          }
           const key = lineKey(next)
           const line = s.cart.find((l) => lineKey(l) === key)
           return line
@@ -120,6 +130,22 @@ export const useShop = create<ShopState>()(
               ? s.cart.filter((l) => l !== line).map((l) => (l === twin ? { ...l, qty: l.qty + line.qty } : l))
               : s.cart.map((l) => (l === line ? moved : l)),
           }
+        }),
+      resuggest: () =>
+        set((s) => {
+          const { profile, forId } = useProfile.getState()
+          const cart = s.cart.map((l) => {
+            if (!l.suggested || (l.recipient?.id ?? null) !== forId) return l
+            const size = suggestFor(profile, l.product)?.size
+            // Known not to fit: they choose. Nothing known (a number half typed): leave it.
+            return size ? { ...l, size } : nothingFits(profile, l.product) ? { ...l, size: undefined } : l
+          })
+          const seen = new Map<string, CartLine>()
+          for (const l of cart) {
+            const twin = seen.get(lineKey(l))
+            seen.set(lineKey(l), twin ? { ...twin, qty: twin.qty + l.qty } : l)
+          }
+          return { cart: [...seen.values()] }
         }),
       clear: () => set({ cart: [] }),
       toggleSave: (id) =>
@@ -154,27 +180,90 @@ export const useShop = create<ShopState>()(
 
 // ── Style profile ─────────────────────────────────────────────────────────
 
+/** Someone the shopper buys for, with their own sizes and taste. */
+export interface Person { id: string; name: string; profile: StyleProfile; skipped: string[] }
+
 interface ProfileState {
+  /**
+   * Whoever is being shopped for right now: the shopper, or one of `people`.
+   * Everything that sizes or styles reads this, so it is right for both.
+   */
   profile: StyleProfile
+  /** The person being shopped for; null for the shopper. */
+  forId: string | null
+  people: Person[]
+  /** The shopper's own profile, kept aside while they shop for someone else. */
+  me: Pick<Person, 'profile' | 'skipped'> | null
   /** Questions the shopper explicitly skipped; never asked again this session. */
   skipped: string[]
   set: (patch: Partial<StyleProfile>) => void
   skip: (questionId: string) => void
+  /** Put a piece in the closet, or take it out. */
+  toggleOwned: (id: string) => void
+  shopFor: (id: string | null) => void
+  /** Add someone and start shopping for them. */
+  addPerson: (name: string, about: Partial<StyleProfile>) => void
+  removePerson: (id: string) => void
   reset: () => void
 }
 
 const EMPTY_PROFILE: StyleProfile = { units: 'metric' }
+const NOBODY_ELSE = { forId: null, people: [], me: null }
+
+/** The person being shopped for, or null for the shopper. */
+export const personOf = (s: Pick<ProfileState, 'forId' | 'people'>): Person | null =>
+  (s.forId && s.people.find((p) => p.id === s.forId)) || null
+export const usePerson = () => useProfile(personOf)
+
+/** The profile of whoever a bag line is for, whether or not they are being shopped for now. */
+export const profileOf = (s: Pick<ProfileState, 'forId' | 'people' | 'me' | 'profile'>, id?: string): StyleProfile =>
+  (id ?? null) === s.forId ? s.profile
+    : (id ? s.people.find((p) => p.id === id)?.profile : s.me?.profile) ?? EMPTY_PROFILE
 
 export const useProfile = create<ProfileState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       profile: EMPTY_PROFILE,
       skipped: [],
-      set: (patch) =>
+      ...NOBODY_ELSE,
+      set: (patch) => {
+        const now = new Date().toISOString()
+        // The date moves only for news about the body, so liking a colour
+        // never makes old measurements look recent.
         set((s) => ({
-          profile: { ...s.profile, ...patch, updatedAt: new Date().toISOString() },
-        })),
+          profile: { ...s.profile, sizedAt: s.profile.sizedAt ?? s.profile.updatedAt, ...(resizes(patch) && { sizedAt: now }), ...patch, updatedAt: now },
+        }))
+        if (resizes(patch) || 'fit' in patch) useShop.getState().resuggest()
+      },
       skip: (id) => set((s) => (s.skipped.includes(id) ? s : { skipped: [...s.skipped, id] })),
+      toggleOwned: (id) =>
+        set((s) => {
+          const owned = s.profile.owned ?? []
+          return { profile: { ...s.profile, owned: owned.includes(id) ? owned.filter((x) => x !== id) : [...owned, id] } }
+        }),
+      shopFor: (id) => {
+        const s = get()
+        if (id === s.forId || (id && !s.people.some((p) => p.id === id))) return
+        const open = { profile: s.profile, skipped: s.skipped }
+        const people = s.people.map((p) => (p.id === s.forId ? { ...p, ...open } : p))
+        const me = s.forId ? s.me : open
+        const next = (id ? people.find((p) => p.id === id) : me) ?? { profile: EMPTY_PROFILE, skipped: [] }
+        set({ people, forId: id, me: id ? me : null, profile: next.profile, skipped: next.skipped })
+        // Looks on screen were chosen and sized for somebody else.
+        useChat.getState().reset()
+      },
+      addPerson: (name, about) => {
+        const id = Math.random().toString(36).slice(2, 10)
+        const now = new Date().toISOString()
+        set((s) => ({
+          people: [...s.people, { id, name, skipped: [], profile: { units: s.profile.units, ...about, sizedAt: now, updatedAt: now } }],
+        }))
+        get().shopFor(id)
+      },
+      removePerson: (id) => {
+        if (get().forId === id) get().shopFor(null)
+        set((s) => ({ people: s.people.filter((p) => p.id !== id) }))
+      },
       reset: () => set({ profile: EMPTY_PROFILE, skipped: [] }),
     }),
     { name: PROFILE_KEY, storage: scoped },
@@ -263,7 +352,7 @@ async function switchScope(next: string) {
   writesPaused = true
   scope = next
   useShop.setState({ cart: [], saved: [], savedLooks: [], viewed: [] })
-  useProfile.setState({ profile: EMPTY_PROFILE, skipped: [] })
+  useProfile.setState({ profile: EMPTY_PROFILE, skipped: [], ...NOBODY_ELSE })
   useOrders.setState({ orders: [] })
   writesPaused = false
   await Promise.all([

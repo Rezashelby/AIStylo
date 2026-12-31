@@ -1,14 +1,15 @@
 import { Link } from 'react-router-dom'
-import { needsSize, sizeOptions } from '@/lib/sizing'
+import SizeCheck from '@/components/SizeCheck'
+import { needsSize, shoeSystem, sizeOptions } from '@/lib/sizing'
 import { FREE_SHIPPING_FROM, shippingFor, subtotalOf } from '@/lib/pricing'
 import { usePage } from '@/lib/usePage'
-import { lineKey, useProfile, useShop } from '@/store'
+import { lineKey, profileOf, useProfile, useShop } from '@/store'
 import './cart.css'
 
 export default function Cart() {
   usePage('Your bag', { hidden: true })
   const { cart, setQty, setSize, remove, clear } = useShop()
-  const units = useProfile((s) => s.profile.units)
+  const people = useProfile()
   const unsized = cart.filter((l) => needsSize(l.product.slot) && !l.size).length
   const subtotal = subtotalOf(cart)
   const shipping = shippingFor(subtotal)
@@ -37,13 +38,16 @@ export default function Cart() {
         <button className="link-btn" onClick={clear}>Empty bag</button>
       </header>
 
+      {/* Only when something here depends on their measurements. */}
+      {cart.some((l) => (l.recipient?.id ?? null) === people.forId && needsSize(l.product.slot) && l.product.slot !== 'shoes') && <SizeCheck />}
+
       <div className="cart-layout">
         <ul className="cart-lines">
           {cart.map((line) => {
             const { product: p, qty, size, suggested } = line
             const key = lineKey(line)
-            const options = sizeOptions(p.slot, units)
-            if (options && size && !options.includes(size)) options.push(size)
+            const options = [...sizeOptions(p.slot, shoeSystem(profileOf(people, line.recipient?.id))) ?? []]
+            if (options.length && size && !options.includes(size)) options.push(size)
             return (
             <li key={key} className="line">
               <Link to={`/product/${p.id}`} className="line-media">
@@ -54,14 +58,15 @@ export default function Cart() {
                   <p className="eyebrow">{p.brand}</p>
                   <h3 className="line-name"><Link to={`/product/${p.id}`}>{p.name}</Link></h3>
                   <p className="line-meta muted">{p.colorName} · {p.material}</p>
-                  {options && (
+                  {line.recipient && <p className="line-for">For {line.recipient.name}</p>}
+                  {!!options.length && (
                     <label className={`line-size ${size ? '' : 'missing'}`}>
                       <span>Size</span>
                       <select value={size ?? ''} onChange={(e) => setSize(key, e.target.value)}>
                         {!size && <option value="" disabled>Choose size</option>}
                         {options.map((o) => <option key={o} value={o}>{o}</option>)}
                       </select>
-                      {suggested && <em>suggested for you</em>}
+                      {suggested && size && <em>suggested for {line.recipient?.name ?? 'you'}</em>}
                     </label>
                   )}
                 </div>
@@ -93,7 +98,7 @@ export default function Cart() {
           <dl className="summary-rows">
             <div><dt>Subtotal</dt><dd className="price">${subtotal.toLocaleString('en-US')}</dd></div>
             <div><dt>Shipping</dt><dd className="price">{shipping ? `$${shipping}` : 'Complimentary'}</dd></div>
-            <div className="summary-total"><dt>Total</dt><dd className="price">${total.toLocaleString('en-US')}</dd></div>
+            <div className="summary-total"><dt>Total (CAD)</dt><dd className="price">${total.toLocaleString('en-US')}</dd></div>
           </dl>
 
           {unsized > 0 && (

@@ -1,0 +1,20 @@
+.who-btn { min-height: 44px; font-size: 0.875rem; }
+
+.for-bar { background: var(--tint); font-size: 0.875rem; }
+.for-bar .wrap { display: flex; align-items: center; gap: 18px; min-height: 44px; }
+.for-bar p { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.for-bar a, .for-bar button {
+  min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap;
+  color: var(--accent); font-size: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 3px;
+}
+
+.who-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.who-list button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line-2); border-radius: var(--r); font-size: 0.9375rem; overflow-wrap: anywhere; }
+.who-list button[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); font-weight: 600; }
+
+.who form { display: grid; gap: 14px; margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--line); }
+.who form .sg-sub, .who form .sg-lede { margin-bottom: 0; }
+.who label { display: grid; gap: 6px; align-content: start; font-size: 0.8125rem; font-weight: 500; min-width: 0; }
+.who .field { min-height: 48px; font-size: 1rem; font-weight: 400; min-width: 0; }
+.who-two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+.who-error { margin: 0; font-size: 0.8438rem; color: var(--danger); }

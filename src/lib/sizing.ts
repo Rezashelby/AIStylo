@@ -1,5 +1,6 @@
 import { GARMENT_SIZES } from '@/data/garments'
-import { checkFit, listWords, toCm } from './fit'
+import { SHOES, usRange } from '@/data/us-sizes'
+import { bodyCm, checkFit, listWords, toCm } from './fit'
 import type { FitPreference, Product, SizeLabel, StyleProfile, Slot } from '@/types'
 
 /**
@@ -58,9 +59,8 @@ export function suggestSize(profile: StyleProfile, slot: Slot): SizeSuggestion |
   const fitShift = profile.fit ? FIT_SHIFT[profile.fit] : 0
 
   // Direct measurement is always preferred.
-  const direct = lower ? profile.waist : profile.chest
-  if (direct) {
-    const cm = toCm(direct, units)
+  const cm = bodyCm(profile, lower ? 'waist' : 'chest')
+  if (cm) {
     const base = band(cm, lower ? WAIST_BANDS : CHEST_BANDS)
     return {
       size: shift(base, fitShift),
@@ -70,15 +70,19 @@ export function suggestSize(profile: StyleProfile, slot: Slot): SizeSuggestion |
   }
 
   // Hips can stand in for waist on bottoms.
-  if (lower && profile.hips) {
-    const cm = toCm(profile.hips, units)
-    const base = band(cm - 8, WAIST_BANDS)
+  const hips = lower ? bodyCm(profile, 'hips') : null
+  if (hips) {
+    const base = band(hips - 8, WAIST_BANDS)
     return {
       size: shift(base, fitShift),
       confidence: 'medium',
-      basis: `estimated from hips ${Math.round(cm)}cm`,
+      basis: `estimated from hips ${Math.round(hips)}cm`,
     }
   }
+
+  // Better than a guess from height and weight, but every brand's M differs.
+  // How they like things to fit is already in it.
+  if (profile.usualSize) return { size: profile.usualSize, confidence: 'low', basis: 'the usual size' }
 
   // Height and weight give a rough BMI-based estimate — better than nothing,
   // but flagged clearly as an estimate so it is never presented as certain.
@@ -112,13 +116,16 @@ export function sizeChart(slot: Slot): { measure: 'chest' | 'waist'; rows: { siz
   return { measure: lower ? 'waist' : 'chest', rows }
 }
 
-/** Approximate foot length for an EU size (Paris point), in cm. */
-export const footLengthCm = (eu: number) => Math.round((eu / 1.5 - 1.5) * 10) / 10
-
 // ── What a product is sold in ────────────────────────────────────────────
 
-const EU_SHOES = [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46]
-const US_SHOES = [5, 6, 7, 8, 9, 10, 11, 12, 13]
+const EU_SHOES = [36, 37, 38, 39, 40, 41, 42]
+
+/**
+ * Which system a shopper's shoe size is in. The number says so by itself: US
+ * and Canadian sizes stop well below 20, EU ones start well above it. Not tied
+ * to cm or inches, because Canadians often use cm and US shoe sizes.
+ */
+export const shoeSystem = (profile: StyleProfile): 'US' | 'EU' => ((profile.shoeSize ?? 0) >= 20 ? 'EU' : 'US')
 
 /** A suggestion for a specific product: a garment size or a shoe size. */
 export type ProductSize = Omit<SizeSuggestion, 'size'> & { size: string }
@@ -128,12 +135,12 @@ export const needsSize = (slot: Slot) => slot !== 'bag' && slot !== 'accessory'
 
 /**
  * The sizes a product is offered in, as the labels stored on a cart line.
- * Shoes follow the profile's unit system; null means one size.
+ * Shoes come in US/Canada sizes unless the shopper gave an EU one; null means one size.
  */
-export function sizeOptions(slot: Slot, units: StyleProfile['units'] = 'metric'): string[] | null {
+export function sizeOptions(slot: Slot, shoes: 'US' | 'EU' = 'US'): string[] | null {
   if (!needsSize(slot)) return null
   if (slot === 'shoes') {
-    return units === 'imperial' ? US_SHOES.map((n) => `US ${n}`) : EU_SHOES.map((n) => `EU ${n}`)
+    return shoes === 'US' ? SHOES.map((s) => `US ${s.us}`) : EU_SHOES.map((n) => `EU ${n}`)
   }
   return GARMENT_SIZES
 }
@@ -149,7 +156,7 @@ export function suggestFor(profile: StyleProfile, p: Product): ProductSize | nul
   if (!needsSize(p.slot)) return null
   if (p.slot === 'shoes') {
     const s = shoeSize(profile)
-    return s ? { size: s, confidence: 'high', basis: 'your shoe size' } : null
+    return s ? { size: s, confidence: 'high', basis: 'the shoe size given' } : null
   }
   const fit = checkFit(profile, p)
   if (!fit) return suggestSize(profile, p.slot)
@@ -164,12 +171,38 @@ export function suggestFor(profile: StyleProfile, p: Product): ProductSize | nul
 /** Shoe size passthrough — no derivation is honest here. */
 export function shoeSize(profile: StyleProfile): string | null {
   if (!profile.shoeSize) return null
-  return profile.units === 'imperial' ? `US ${profile.shoeSize}` : `EU ${profile.shoeSize}`
+  return `${shoeSystem(profile)} ${profile.shoeSize}`
 }
 
 /** True when the profile carries enough to size confidently. */
 export function hasSizing(p: StyleProfile): boolean {
-  return Boolean(p.chest || p.waist || p.hips || (p.height && p.weight))
+  return Boolean(p.chest || p.waist || p.hips || p.usualSize || (p.height && p.weight))
+}
+
+/** Letter sizes to choose a usual size from, with the US and Canadian numbers. */
+export const USUAL_SIZES = sizeChart('top')!.rows.map(({ size, from, to }) => {
+  const us = usRange('chest', from, to)
+  return { value: size, label: us ? `${size} (US/Canada ${us})` : size }
+})
+
+// ── Is it still right? ───────────────────────────────────────────────────
+
+/** What changes when a body does. Height, arms and feet stay as they are. */
+export const CHANGES = ['chest', 'waist', 'hips', 'weight', 'usualSize'] as const
+const SIZING: (keyof StyleProfile)[] = [...CHANGES, 'height', 'inseam', 'arm', 'shoeSize']
+
+/** Whether a change to the profile says something new about the body. Changing units does not. */
+export const resizes = (patch: Partial<StyleProfile>) => !('units' in patch) && SIZING.some((f) => f in patch)
+
+const MONTH = 30.4 * 24 * 60 * 60 * 1000
+const since = (iso: string | undefined) => (iso ? Date.now() - Date.parse(iso) : Infinity)
+
+/**
+ * Whether to ask if the measurements are still right: after six months, and
+ * two weeks after being told "later". Never on a guess about the person.
+ */
+export function sizesMayBeOld(p: StyleProfile): boolean {
+  return CHANGES.some((f) => p[f]) && !(since(p.sizedAt ?? p.updatedAt) < 6 * MONTH) && !(since(p.sizeAskedAt) < MONTH / 2)
 }
 
 /** Rough completeness, for the profile UI's progress meter. */

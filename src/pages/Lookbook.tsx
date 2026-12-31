@@ -2,10 +2,11 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import OutfitCard from '@/components/OutfitCard'
 import ProductCard from '@/components/ProductCard'
+import Closet from '@/components/Closet'
 import { byId } from '@/data/catalog'
 import { styleRequest } from '@/lib/stylist'
 import { usePage } from '@/lib/usePage'
-import { useProfile, useShop } from '@/store'
+import { usePerson, useProfile, useShop } from '@/store'
 import type { Occasion } from '@/types'
 import './lookbook.css'
 
@@ -24,6 +25,8 @@ const EDITS: { occasion: Occasion; title: string; brief: string; query: string }
 
 /** Tab index for the shopper's own saved looks; the edits are 0..n. */
 const SAVED = -1
+const CLOSET = -2
+const TABS: Record<string, number> = { saved: SAVED, closet: CLOSET }
 
 export default function Lookbook() {
   usePage('Lookbook', { description: 'Complete outfits for work, evenings, travel, weekends and formal occasions.' })
@@ -33,18 +36,19 @@ export default function Lookbook() {
   const savedPieces = [...savedIds].reverse().flatMap((id) => byId(id) ?? [])
   const savedCount = savedLooks.length + savedPieces.length
   const profile = useProfile((s) => s.profile)
+  const person = usePerson()
   const [params] = useSearchParams()
-  // `?tab=saved` opens Saved directly, so other pages can link to it.
-  const wantsSaved = params.get('tab') === 'saved'
-  const [active, setActive] = useState(wantsSaved ? SAVED : 0)
-  // Following a Saved link while already on this page.
-  useEffect(() => { if (wantsSaved) setActive(SAVED) }, [wantsSaved])
+  // `?tab=saved` and `?tab=closet` open those directly, so other pages can link to them.
+  const wants = TABS[params.get('tab') ?? '']
+  const [active, setActive] = useState(wants ?? 0)
+  // Following such a link while already on this page.
+  useEffect(() => { if (wants !== undefined) setActive(wants) }, [wants])
   const [note, setNote] = useState<string | null>(null)
   // The tab responds at once; the looks for it render a moment later, so a
   // tap never waits on the engine before the screen updates.
   const shown = useDeferredValue(active)
   const showSaved = shown === SAVED
-  const edit = EDITS[showSaved ? 0 : shown]
+  const edit = EDITS[shown < 0 ? 0 : shown]
   // Edits are styled for this shopper too, so ratings and feedback show here.
   const looks = useMemo(
     () => styleRequest(edit.query, 4, profile).outfits,
@@ -75,9 +79,16 @@ export default function Lookbook() {
         >
           Saved{savedCount ? ` (${savedCount})` : ''}
         </button>
+        <button
+          className={`lb-tab ${active === CLOSET ? 'active' : ''}`}
+          onClick={() => { setActive(CLOSET); setNote(null) }}
+          aria-current={active === CLOSET}
+        >
+          {person ? `${person.name}’s closet` : 'My closet'}{profile.owned?.length ? ` (${profile.owned.length})` : ''}
+        </button>
       </nav>
 
-      {showSaved ? (
+      {shown === CLOSET ? <Closet /> : showSaved ? (
         <section className="lb-panel" key="saved">
           <header className="lb-brief">
             <h2>Saved</h2>

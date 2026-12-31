@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { SAMPLE_BODIES, type Part } from '@/data/garments'
 import { catalog } from '@/data/catalog'
 import { tagGroupsFor } from '@/data/tags'
+import { SHOES as SHOE_SIZES, usNearest } from '@/data/us-sizes'
 import { fitSpec, isLength, listWords } from '@/lib/fit'
 import type { Formality, Occasion, Season, Slot } from '@/types'
 import {
@@ -19,10 +20,14 @@ const SEASONS: Season[] = ['spring', 'summer', 'autumn', 'winter']
 const DRESS_CODE = ['Very casual', 'Casual', 'Smart casual', 'Smart', 'Formal']
 const PRESETS: Record<string, string[]> = {
   'XS–XXL': ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+  'US/Canada 0–14': ['0', '2', '4', '6', '8', '10', '12', '14'],
+  'US/Canada plus 14–26': ['14', '16', '18', '20', '22', '24', '26'],
   'EU 34–44': ['34', '36', '38', '40', '42', '44'],
   'UK 6–16': ['6', '8', '10', '12', '14', '16'],
 }
-const SHOES = { 'EU 36–41': ['36', '37', '38', '39', '40', '41'], 'EU 40–45': ['40', '41', '42', '43', '44', '45'] }
+/** Jeans and many trousers are sold by waist in inches. */
+const WAISTS = { 'Waist 24–32': ['24', '25', '26', '27', '28', '29', '30', '31', '32'] }
+const SHOES = { 'US/Canada 5–11': SHOE_SIZES.map((s) => s.us).filter((n) => Number(n) <= 11), 'EU 36–41': ['36', '37', '38', '39', '40', '41'], 'EU 40–45': ['40', '41', '42', '43', '44', '45'] }
 const STRETCH: [number, string][] = [[0, 'None: woven cotton, linen, wool'], [0.05, 'A little: heavy jersey, stretch denim'], [0.12, 'Stretchy: fine knit, jersey'], [0.2, 'Very stretchy: rib knit']]
 const HOW: Record<Part, string> = {
   chest: 'Straight across, armpit to armpit.',
@@ -126,7 +131,7 @@ function Editor({ start, isNew }: { start: Draft; isNew?: boolean }) {
   const setSlot = (slot: Slot) => {
     const m = MEASURED[slot]
     const one = slot === 'bag' || slot === 'accessory'
-    const sizes = one ? ['One size'] : slot === 'shoes' ? SHOES['EU 36–41'] : PRESETS['XS–XXL']
+    const sizes = one ? ['One size'] : slot === 'shoes' ? SHOES['US/Canada 5–11'] : PRESETS['XS–XXL']
     const sameKind = !!m && !!MEASURED[d.slot]
     set({
       slot,
@@ -192,7 +197,7 @@ function Editor({ start, isNew }: { start: Draft; isNew?: boolean }) {
                   {(Object.keys(SLOTS) as Slot[]).map((s) => <option key={s} value={s}>{SLOTS[s]}</option>)}
                 </select>
               </Field>
-              <Field id="price" label="Price ($)" issue={issue('price')}><input id="price" className="afield" inputMode="decimal" value={d.price} onChange={(e) => set({ price: e.target.value })} {...bad(issue('price'))} /></Field>
+              <Field id="price" label="Price (Canadian dollars)" issue={issue('price')}><input id="price" className="afield" inputMode="decimal" value={d.price} onChange={(e) => set({ price: e.target.value })} {...bad(issue('price'))} /></Field>
               <Field id="material" label="Material (optional)"><input id="material" className="afield" value={d.material} onChange={(e) => set({ material: e.target.value })} /></Field>
               <Field id="colorName" label="Colour name" issue={issue('colorName')}><input id="colorName" className="afield" value={d.colorName} onChange={(e) => set({ colorName: e.target.value })} {...bad(issue('colorName'))} /></Field>
               <Field id="color" label="Closest colour, for matching outfits" issue={issue('color')}><input id="color" type="color" className="afield acolor" value={d.color || '#ffffff'} onChange={(e) => set({ color: e.target.value })} {...bad(issue('color'))} /></Field>
@@ -274,7 +279,7 @@ function Editor({ start, isNew }: { start: Draft; isNew?: boolean }) {
             {d.slot !== 'bag' && d.slot !== 'accessory' && (
               <div className="apresets" role="group" aria-label="Fill in sizes">
                 <span className="asmall">Fill in:</span>
-                {Object.entries(d.slot === 'shoes' ? SHOES : PRESETS).map(([k, v]) => <button key={k} type="button" className="abtn ghost" onClick={() => setSizes(v)}>{k}</button>)}
+                {Object.entries(d.slot === 'shoes' ? SHOES : d.slot === 'bottom' ? { ...PRESETS, ...WAISTS } : PRESETS).map(([k, v]) => <button key={k} type="button" className="abtn ghost" onClick={() => setSizes(v)}>{k}</button>)}
               </div>
             )}
 
@@ -515,7 +520,7 @@ function Preview({ d, brand, measured }: { d: Draft; brand: string; measured: bo
       const size = fit.sizes.find((s) => s.size === fit.closest)!
       const said = size.checks.filter((c) => c.tone !== 'good').map((c) => `${PART_LABEL[c.part].toLowerCase()} ${c.text}`)
       return {
-        name, body: parts.map((p) => `${p === 'sleeve' ? 'arm' : PART_LABEL[p].toLowerCase()} ${Math.round(v(p))}`).join(', '),
+        name: `${name}, about US/Canada ${d.slot === 'bottom' ? usNearest('waist', cm.waist) : usNearest('chest', cm.chest)}`, body: parts.map((p) => `${p === 'sleeve' ? 'arm' : PART_LABEL[p].toLowerCase()} ${Math.round(v(p))}`).join(', '),
         best: fit.best, closest: fit.closest, said: said.join('; '),
       }
     })

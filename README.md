@@ -40,6 +40,7 @@ the full schema with pgvector, HNSW indexes and trigram search.
 ```bash
 npm run build          # production bundle
 npm run lint           # typecheck
+npm test               # sizes, stylist, closet, gifts, accounts, admin rules
 npm run screens        # every page at 11 screen sizes: screenshots + layout checks
 npm run vitals         # Core Web Vitals on a throttled mid-range phone
 ```
@@ -62,6 +63,9 @@ download) and expect a fresh `npm run build`.
 - Profile — measurements, fit preference, colours, exclusions, budget, learned taste
 - Style Shuffle — love or pass on pieces one at a time; ratings feed scoring
 - Saved looks — heart any look; kept under Lookbook → Saved
+- **My closet** — mark pieces you own; looks use them and you buy only the gaps
+- **Buying for someone else** — a separate profile per person, a gift message, and prices left off
+- **"Are these still right?"** — asks again six months after measurements were given
 
 **On every look**
 - Swap a piece — replaces one garment with the next-best fit for the rest of
@@ -88,6 +92,17 @@ download) and expect a fresh `npm run build`.
 - Orders — status filters, detail drawer, fulfilment actions
 - Stylist insights — what shoppers asked for, and which requests the catalogue
   answered badly. Low match quality at high volume is a buying signal.
+
+## Markets and sizes
+
+Priority: Canada, then the US, then Europe. The checkout lists countries in that
+order and asks for each one's own address format (`src/lib/regions.ts`). Prices
+are in Canadian dollars everywhere.
+
+Shoes are in women's US/Canada sizes unless the shopper
+gives an EU one, the size guide shows US/Canada numbers beside each size, and
+brands can enter products in US/Canada, plus, EU, UK or letter sizes. The
+numbers are in `src/data/us-sizes.ts`.
 
 ## Accounts
 

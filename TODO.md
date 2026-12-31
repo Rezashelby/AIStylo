@@ -28,6 +28,26 @@ Effort: **S** under a day · **M** a few days · **L** a week or more.
   "My orders" on the profile. The `orders` and `order_items` tables already
   exist in `docker/initdb/01-schema.sql`.
 
+## 1b. Launching: Canada, then the US, then Europe
+
+- [x] **US/Canada sizes** — shoes, size guide and the brand form, including
+  plus sizes and jeans by waist (`src/data/us-sizes.ts`). Women's only.
+- [ ] **Men's sizes** — S if we sell menswear. Shoe numbers differ from women's.
+- [x] **Canadian checkout** — Canada by default, province or state, and postal
+  codes checked for Canada and the US (`src/lib/regions.ts`).
+- [x] **Prices in Canadian dollars** — in the shop and the admin.
+- [ ] **US dollars** — before the US launch: separate US prices or conversion.
+- [ ] **US import duty** — before the US launch: decide who pays it, and say so
+  before the shopper orders. Today the checkout only says it may be charged.
+- [ ] **Europe** — last: euro prices, VAT included in prices, 14-day withdrawal
+  right, and other languages.
+- [ ] **Sales tax by province** (GST, HST, PST, QST) — M · **Backend**
+- [ ] **Shipping rates and times within Canada** — S, needs a decision on carriers
+- [ ] **French** — M. Expected for selling in Quebec; confirm what the law
+  requires before launching there.
+- [ ] **Check the size numbers with real Canadian brands** — the general chart
+  comes from one retailer, and brands differ.
+
 ## 2. Design consistency
 
 - [x] **One button style** — S
@@ -378,11 +398,22 @@ Start only when at least 3 brands agree to a trial and can supply measurements.
 
 ### For shoppers
 
-- [ ] **My closet** — M
-  Mark catalogue pieces you already own; the stylist mixes them into looks
-  and only suggests buying the gaps. Show it on product pages: "Goes with 7
-  things you already own". Photo upload of your own clothes later —
-  **Backend**.
+- [x] **My closet** — mark pieces on the product page or in Lookbook → My
+  closet. Looks favour them, totals and "add to bag" count only what's missing,
+  and product pages say "Goes with 3 things you own".
+- [ ] **My closet: photos of your own clothes** — **Backend**.
+- [x] **Buying for someone else** — "Who is it for?" on the shop, product and
+  stylist pages. Each person has their own sizes, taste and closet; bag lines
+  say who they're for; checkout takes a message and can leave prices off.
+- [ ] **Gifts, the rest** — **Backend**. Print the message, and really leave
+  prices off the packing slip and any email to the recipient. A gift receipt so
+  they can exchange a size without seeing the price. Show gifts in the brand's
+  order screen. Several addresses in one order.
+- [x] **"Are these still right?"** — six months after measurements were last
+  given or confirmed, asked on the product page, in the bag and by the stylist.
+  An update also corrects sizes we suggested in the bag.
+- [ ] **Ask sooner after a wrong size** — when something comes back as too
+  small or too large, ask straight away. Needs returns — **Backend**.
 - [ ] **Plan the week** — M
   An outfit per day from the forecast and occasions you enter. Reuses the
   weather module and the engine.
@@ -583,6 +614,6 @@ speed.** No separate vector database and no MongoDB.
 - [ ] **Brand name.** Metis was ruled out; Aplomb is the leading candidate.
   Check trademarks (classes 25 and 35), the .com domain and social handles
   before renaming.
-- [ ] **Tests.** The engine, taste, feedback and account-switching logic
-  were checked with throwaway scripts only; turn them into a real test
-  suite (Vitest).
+- [x] **Tests** — `npm test` covers fit, sizes, search, the stylist, closet,
+  gifts, size check, postal codes, account switching and the admin rules.
+- [ ] **Browser tests** — the click-through checks are still throwaway scripts.

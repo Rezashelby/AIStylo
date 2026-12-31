@@ -5,6 +5,9 @@ import type { CartLine } from '@/types'
  * differ between the page that shows it and the page that charges it.
  */
 
+/** Everything is priced and charged in Canadian dollars; totals say so. */
+export const CURRENCY = 'CAD'
+
 export const FREE_SHIPPING_FROM = 200
 
 export interface DeliveryOption {
